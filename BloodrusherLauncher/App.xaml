@@ -1,0 +1,12 @@
+<Application x:Class="BloodrusherLauncher.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             StartupUri="MainWindow.xaml">
+    <Application.Resources>
+        <SolidColorBrush x:Key="BackgroundBrush" Color="#101116"/>
+        <SolidColorBrush x:Key="PanelBrush" Color="#191B23"/>
+        <SolidColorBrush x:Key="AccentBrush" Color="#C51F3A"/>
+        <SolidColorBrush x:Key="TextBrush" Color="#F3F3F5"/>
+        <SolidColorBrush x:Key="MutedBrush" Color="#9295A3"/>
+    </Application.Resources>
+</Application>
