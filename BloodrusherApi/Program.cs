@@ -83,7 +83,7 @@ app.Run();
 
 static string? ReadBearer(HttpContext context)
 {
-    var header = context.Request.Headers.Authorization.FirstOrDefault();
+    var header = context.Request.Headers["Authorization"].FirstOrDefault();
     return header is not null && header.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)
         ? header["Bearer ".Length..].Trim() : null;
 }
