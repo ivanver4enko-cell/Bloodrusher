@@ -66,7 +66,7 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path "dist/server" | Out-Null
-          Copy-Item "BloodrusherAuthPlugin/target/BloodrusherAuthPlugin-0.3.0.jar" "dist/server/BloodrusherAuthPlugin.jar" -Force
+          Copy-Item "BloodrusherAuthPlugin/target/BloodrusherAuthPlugin-0.3.1.jar" "dist/server/BloodrusherAuthPlugin.jar" -Force
           Copy-Item "FabricAuthMod/build/libs/BloodrusherAuthClient-0.2.0.jar" "dist/server/BloodrusherAuthClient.jar" -Force
           Copy-Item "BloodrusherAuthPlugin/README.md" "dist/server/BloodrusherAuthPlugin-README.md" -Force
       - name: Upload installer diagnostics
