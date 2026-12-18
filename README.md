@@ -3,19 +3,19 @@
 A minimal Windows x64 launcher for Minecraft Java 1.21.4 with Fabric Loader.
 
 ## Current scope
-- Nickname input (offline session).
+- Nickname-only offline session using CmlLib's `MSession.CreateOfflineSession`.
+- No Microsoft account sign-in or Microsoft authentication flow.
 - Installs the Fabric profile and downloads Minecraft dependencies on first launch.
 - Launches the installed Fabric profile.
-- Does not bundle Mojang game files.
-- Does not include Microsoft account authentication or automatic server connection.
+- No automatic server connection yet.
 
-## Requirements
+## Runtime
 - Windows 10/11 x64.
-- A valid Minecraft Java Edition license.
-- 64-bit Java 21 installed and available to the launcher.
+- Internet connection for the first installation.
+- The launcher executable is published self-contained for .NET 8.
 
 ## Build
-GitHub Actions builds a self-contained .NET 8 Windows x64 executable on every push to main. The Minecraft game files and Java runtime are not bundled in the launcher.
+GitHub Actions builds a self-contained .NET 8 Windows x64 executable on every push to main.
 
 ## Important
-Offline nickname mode is not account authentication. A server configured with `online-mode=false` cannot verify that a connecting player owns the supplied nickname. Use this mode only on servers where that trade-off is intentional.
+Offline nickname mode does not authenticate a player's identity. A server configured with `online-mode=false` accepts the supplied nickname without verifying ownership, so use an appropriate server-side authentication or trust model if identity matters.
