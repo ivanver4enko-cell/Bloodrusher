@@ -62,7 +62,7 @@
         </Grid>
 
         <Border Grid.Row="2" Background="#151720" Padding="24,13">
-            <TextBlock Text="Неофициальный лаунчер. Для игры используйте лицензионную копию Minecraft."
+            <TextBlock Text="OFFLINE MODE • Вход по игровому нику без Microsoft-авторизации."
                        FontSize="10" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center"/>
         </Border>
     </Grid>
