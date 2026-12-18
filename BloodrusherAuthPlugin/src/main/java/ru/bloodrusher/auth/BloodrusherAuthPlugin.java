@@ -69,6 +69,7 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
         for (Player player : Bukkit.getOnlinePlayers()) {
             PlayerState state = pending.remove(player.getUniqueId());
             if (state != null) restore(player, state);
+        }
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
     }
