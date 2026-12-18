@@ -1,12 +1,8 @@
 using System.IO;
-using System.Net.Http;
 using System.Text.Json;
-using System.Text.RegularExpressions;
 using System.Windows;
-using Microsoft.Win32;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
-using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ProcessBuilder;
 
 namespace BloodrusherLauncher;
@@ -16,300 +12,256 @@ public partial class MainWindow : Window
     private const string MinecraftVersion = "1.21.4";
     private const string ServerAddress = "5.231.75.24";
     private const int ServerPort = 25707;
-
-    private string _gameDirectory = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        ".bloodrusher", "game");
-    private readonly string _settingsPath = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-        "Bloodrusher", "launcher-settings.json");
-
-    private string? _installedFabricVersion;
+    private readonly ApiClient _api = new();
+    private readonly string _root = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
+    private string? _token;
+    private bool _registerMode;
     private bool _busy;
+    private List<PlayerProfile> _profiles = [];
 
     public MainWindow()
     {
         InitializeComponent();
-
-        NicknameBox.Text = Environment.UserName.Length is >= 3 and <= 16
-            && Regex.IsMatch(Environment.UserName, "^[A-Za-z0-9_]+$")
-            ? Environment.UserName
-            : "Player";
-
-        LoadSettings();
-        GameDirectoryBox.Text = _gameDirectory;
-        RefreshInstallState();
+        Loaded += MainWindow_Loaded;
+        Closed += (_, _) => _api.Dispose();
     }
 
-    private void LoadSettings()
+    private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        try
+        _token = SessionStore.Load();
+        if (string.IsNullOrWhiteSpace(_token))
         {
-            if (!File.Exists(_settingsPath))
-                return;
-
-            var settings = JsonSerializer.Deserialize<LauncherSettings>(
-                File.ReadAllText(_settingsPath));
-
-            if (!string.IsNullOrWhiteSpace(settings?.GameDirectory))
-                _gameDirectory = Path.GetFullPath(settings.GameDirectory);
+            ShowAuth();
+            return;
         }
+
+        _api.AccessToken = _token;
+        try { await ShowDashboardAsync(); }
         catch
         {
-            // A damaged settings file should not prevent the launcher from opening.
+            SessionStore.Clear();
+            _token = null;
+            ShowAuth();
         }
     }
 
-    private void SaveSettings()
+    private void ShowAuth()
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(_settingsPath)!);
-        File.WriteAllText(_settingsPath, JsonSerializer.Serialize(
-            new LauncherSettings { GameDirectory = _gameDirectory },
-            new JsonSerializerOptions { WriteIndented = true }));
+        AuthView.Visibility = Visibility.Visible;
+        DashboardView.Visibility = Visibility.Collapsed;
+        AuthMessage.Text = "";
+        PasswordBox.Clear();
+        LoginBox.Focus();
     }
 
-    private string GetInstallMarkerPath() =>
-        Path.Combine(_gameDirectory, "bloodrusher-install.json");
-
-    private void RefreshInstallState()
+    private void SetAuthMode()
     {
-        _installedFabricVersion = null;
-
-        try
-        {
-            if (File.Exists(GetInstallMarkerPath()))
-            {
-                var marker = JsonSerializer.Deserialize<InstallMarker>(
-                    File.ReadAllText(GetInstallMarkerPath()));
-
-                if (marker?.MinecraftVersion == MinecraftVersion
-                    && !string.IsNullOrWhiteSpace(marker.FabricVersionName))
-                {
-                    var versionJson = Path.Combine(
-                        _gameDirectory, "versions", marker.FabricVersionName,
-                        marker.FabricVersionName + ".json");
-
-                    if (File.Exists(versionJson))
-                        _installedFabricVersion = marker.FabricVersionName;
-                }
-            }
-        }
-        catch
-        {
-            _installedFabricVersion = null;
-        }
-
-        if (_installedFabricVersion is not null)
-        {
-            MainTitle.Text = "ИГРА УСТАНОВЛЕНА";
-            DescriptionText.Text = "Всё готово. Нажмите кнопку ниже — Minecraft запустится и подключится к серверу BloodRusher.";
-            InstallButton.Visibility = Visibility.Collapsed;
-            PlayButton.Visibility = Visibility.Visible;
-            StatusText.Text = "Установка завершена. Сервер: " + ServerAddress;
-            InstallProgress.Value = 100;
-        }
-        else
-        {
-            MainTitle.Text = "ПОДГОТОВКА К ИГРЕ";
-            DescriptionText.Text = "Выберите папку, в которую установить Minecraft.";
-            InstallButton.Visibility = Visibility.Visible;
-            PlayButton.Visibility = Visibility.Collapsed;
-            StatusText.Text = "Нажмите «Установить Minecraft». Это потребуется только при первой установке.";
-            InstallProgress.Value = 0;
-        }
+        AuthTitle.Text = _registerMode ? "Создать Bloodrusher ID" : "С возвращением";
+        AuthSubtitle.Text = _registerMode
+            ? "Создайте аккаунт. Игровые ники будут отдельными профилями."
+            : "Войдите в аккаунт, чтобы открыть свои игровые профили.";
+        AuthActionButton.Content = _registerMode ? "СОЗДАТЬ АККАУНТ" : "ВОЙТИ";
+        AuthModeButton.Content = _registerMode ? "У меня уже есть аккаунт" : "Создать аккаунт";
+        AuthMessage.Text = "";
     }
 
-    private void BrowseButton_Click(object sender, RoutedEventArgs e)
+    private void AuthModeButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy)
-            return;
-
-        var initialDirectory = Directory.Exists(_gameDirectory)
-            ? _gameDirectory
-            : Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
-
-        var dialog = new OpenFolderDialog
-        {
-            Title = "Выберите папку для установки Bloodrusher",
-            InitialDirectory = initialDirectory,
-            Multiselect = false
-        };
-
-        if (dialog.ShowDialog(this) != true)
-            return;
-
-        _gameDirectory = Path.GetFullPath(dialog.FolderName);
-        GameDirectoryBox.Text = _gameDirectory;
-
-        try
-        {
-            SaveSettings();
-            RefreshInstallState();
-        }
-        catch (Exception ex)
-        {
-            MessageBox.Show(
-                $"Не удалось сохранить настройки папки:\n{ex.Message}",
-                "Bloodrusher Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
-        }
+        _registerMode = !_registerMode;
+        SetAuthMode();
     }
 
-    private MinecraftLauncher CreateLauncher()
+    private async void AuthActionButton_Click(object sender, RoutedEventArgs e)
     {
-        var launcher = new MinecraftLauncher(new MinecraftPath(_gameDirectory));
-
-        launcher.FileProgressChanged += (_, args) =>
-        {
-            Dispatcher.Invoke(() =>
-            {
-                var percent = args.TotalTasks > 0
-                    ? (double)args.ProgressedTasks / args.TotalTasks * 100
-                    : 0;
-
-                SetStatus($"Загрузка: {args.Name}", Math.Clamp(percent, 0, 100));
-            });
-        };
-
-        return launcher;
-    }
-
-    private async void InstallButton_Click(object sender, RoutedEventArgs e)
-    {
-        if (_busy)
-            return;
-
+        if (_busy) return;
+        var login = LoginBox.Text.Trim();
+        var password = PasswordBox.Password;
         SetBusy(true);
-        InstallProgress.Value = 0;
-
         try
         {
-            Directory.CreateDirectory(_gameDirectory);
-            SaveSettings();
+            AuthResponse response;
+            if (_registerMode)
+                response = await _api.RegisterAsync(login, password);
+            else
+                response = await _api.LoginAsync(login, password);
 
-            var minecraftPath = new MinecraftPath(_gameDirectory);
-            var launcher = CreateLauncher();
-
-            using var httpClient = new HttpClient();
-            var fabricInstaller = new FabricInstaller(httpClient);
-
-            SetStatus("Установка Fabric для Minecraft 1.21.4…", 3);
-            var fabricVersionName = await fabricInstaller.Install(
-                MinecraftVersion, minecraftPath);
-
-            SetStatus("Загрузка Minecraft, библиотек, ресурсов и Java…", 8);
-            await launcher.InstallAsync(fabricVersionName);
-
-            var marker = new InstallMarker
-            {
-                MinecraftVersion = MinecraftVersion,
-                FabricVersionName = fabricVersionName
-            };
-            File.WriteAllText(
-                GetInstallMarkerPath(),
-                JsonSerializer.Serialize(marker, new JsonSerializerOptions { WriteIndented = true }));
-
-            _installedFabricVersion = fabricVersionName;
-            SetStatus("Установка завершена. Теперь можно играть!", 100);
-            RefreshInstallState();
+            _token = response.AccessToken;
+            _api.AccessToken = _token;
+            SessionStore.Save(_token);
+            await ShowDashboardAsync();
         }
         catch (Exception ex)
         {
-            SetStatus("Не удалось установить игру.", 0);
-            MessageBox.Show(
-                $"Ошибка установки:\n\n{ex.Message}\n\nПапка игры: {_gameDirectory}",
-                "Bloodrusher Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
+            AuthMessage.Text = ex.Message;
         }
-        finally
+        finally { SetBusy(false); }
+    }
+
+    private async Task ShowDashboardAsync()
+    {
+        _api.AccessToken = _token;
+        _profiles = await _api.GetProfilesAsync();
+        ProfilesCombo.ItemsSource = _profiles;
+        if (_profiles.Count > 0) ProfilesCombo.SelectedIndex = 0;
+        AccountLabel.Text = LoginBox.Text.Trim();
+        AuthView.Visibility = Visibility.Collapsed;
+        DashboardView.Visibility = Visibility.Visible;
+        DashboardMessage.Text = _profiles.Count == 0
+            ? "Создайте первый игровой профиль, чтобы начать игру."
+            : "";
+        GameStatus.Text = $"Minecraft Java {MinecraftVersion}  •  Fabric  •  {ServerAddress}:{ServerPort}";
+    }
+
+    private async void CreateProfileButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        var nickname = NewProfileBox.Text.Trim();
+        SetBusy(true);
+        try
         {
-            SetBusy(false);
+            var profile = await _api.CreateProfileAsync(nickname);
+            _profiles.Add(profile);
+            ProfilesCombo.ItemsSource = null;
+            ProfilesCombo.ItemsSource = _profiles;
+            ProfilesCombo.SelectedItem = _profiles.FirstOrDefault(x => x.Id == profile.Id);
+            NewProfileBox.Clear();
+            DashboardMessage.Text = $"Профиль {profile.Nickname} создан.";
+            DashboardMessage.Foreground = System.Windows.Media.Brushes.LightGreen;
         }
+        catch (Exception ex)
+        {
+            DashboardMessage.Text = ex.Message;
+            DashboardMessage.Foreground = System.Windows.Media.Brushes.Salmon;
+        }
+        finally { SetBusy(false); }
+    }
+
+    private async void LogoutButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        SetBusy(true);
+        try { await _api.LogoutAsync(); } catch { }
+        _token = null;
+        _api.AccessToken = null;
+        SessionStore.Clear();
+        _profiles.Clear();
+        ProfilesCombo.ItemsSource = null;
+        LoginBox.Clear();
+        PasswordBox.Clear();
+        _registerMode = false;
+        SetAuthMode();
+        ShowAuth();
+        SetBusy(false);
     }
 
     private async void PlayButton_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy)
-            return;
-
-        var nickname = NicknameBox.Text.Trim();
-        if (!Regex.IsMatch(nickname, "^[A-Za-z0-9_]{3,16}$"))
+        if (_busy) return;
+        if (ProfilesCombo.SelectedItem is not PlayerProfile profile)
         {
-            MessageBox.Show(
-                "Ник должен содержать 3–16 символов: латинские буквы, цифры или подчёркивание.",
-                "Некорректный ник", MessageBoxButton.OK, MessageBoxImage.Warning);
+            DashboardMessage.Text = "Сначала создайте и выберите игровой профиль.";
+            DashboardMessage.Foreground = System.Windows.Media.Brushes.Salmon;
             return;
-        }
-
-        if (string.IsNullOrWhiteSpace(_installedFabricVersion))
-        {
-            RefreshInstallState();
-            if (string.IsNullOrWhiteSpace(_installedFabricVersion))
-                return;
         }
 
         SetBusy(true);
-        InstallProgress.Value = 0;
-
+        GameProgress.Value = 0;
         try
         {
-            var launcher = CreateLauncher();
+            GameStatus.Text = "Запрашиваем одноразовый пропуск...";
+            var ticket = await _api.CreateTicketAsync(profile.Id);
+            var gamePath = Path.Combine(_root, "game");
+            var markerPath = Path.Combine(_root, "bloodrusher-install.json");
+            if (!File.Exists(markerPath))
+                throw new InvalidOperationException("Не найден файл установки. Запустите BloodrusherSetup ещё раз.");
 
-            // Проверяет файлы и докачивает только отсутствующие или повреждённые.
-            SetStatus("Проверка файлов игры…", 5);
-            await launcher.InstallAsync(_installedFabricVersion);
+            var marker = JsonSerializer.Deserialize<InstallMarker>(await File.ReadAllTextAsync(markerPath))
+                         ?? throw new InvalidOperationException("Повреждён файл установки Bloodrusher.");
+            if (string.IsNullOrWhiteSpace(marker.FabricVersionName))
+                throw new InvalidOperationException("Не найдена установленная версия Fabric.");
 
-            var launchOptions = new MLaunchOption
+            await EnsureClientModsAsync(gamePath);
+            var launcher = new MinecraftLauncher(new MinecraftPath(gamePath));
+            launcher.FileProgressChanged += (_, args) => Dispatcher.BeginInvoke(() =>
             {
-                Session = MSession.CreateOfflineSession(nickname),
+                var value = args.TotalTasks > 0 ? (double)args.ProgressedTasks / args.TotalTasks * 100 : 0;
+                GameProgress.Value = Math.Clamp(value, 0, 100);
+                GameStatus.Text = "Проверка ресурсов: " + args.Name;
+            });
+
+            await launcher.InstallAsync(marker.FabricVersionName);
+            // The profile UUID is stable in Bloodrusher ID; the server plugin associates this ticket with that profile.
+            var session = new MSession(profile.Nickname, "bloodrusher", profile.Id.ToString("N"));
+            var options = new MLaunchOption
+            {
+                Session = session,
                 MinimumRamMb = 1024,
                 MaximumRamMb = 4096,
                 GameLauncherName = "Bloodrusher",
-                GameLauncherVersion = "0.2.0",
+                GameLauncherVersion = "0.3.0",
                 ServerIp = ServerAddress,
-                ServerPort = ServerPort
+                ServerPort = ServerPort,
+                ExtraJvmArguments = new[] { new MArgument("-Dbloodrusher.ticket=" + ticket.Ticket) }
             };
 
-            SetStatus("Запуск Minecraft и подключение к BloodRusher…", 99);
-            var process = await launcher.BuildProcessAsync(
-                _installedFabricVersion, launchOptions);
-
+            GameStatus.Text = "Запускаем Minecraft и подключаемся к Bloodrusher...";
+            var process = await launcher.BuildProcessAsync(marker.FabricVersionName, options);
             if (!process.Start())
-                throw new InvalidOperationException("Windows не смог запустить процесс Minecraft.");
+                throw new InvalidOperationException("Windows не смог запустить Minecraft.");
 
-            SetStatus("Minecraft запущен. Подключаемся к BloodRusher!", 100);
+            GameProgress.Value = 100;
             Close();
         }
         catch (Exception ex)
         {
-            SetStatus("Не удалось запустить игру.", 0);
-            MessageBox.Show(
-                $"Ошибка запуска:\n\n{ex.Message}\n\nПапка игры: {_gameDirectory}",
-                "Bloodrusher Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
+            GameStatus.Text = "Не удалось запустить Minecraft.";
+            DashboardMessage.Text = ex.Message;
+            DashboardMessage.Foreground = System.Windows.Media.Brushes.Salmon;
         }
         finally
         {
-            if (IsLoaded)
-                SetBusy(false);
+            if (IsLoaded) SetBusy(false);
         }
+    }
+
+    private async Task EnsureClientModsAsync(string gamePath)
+    {
+        var resources = Path.Combine(_root, "resources");
+        var mods = Path.Combine(gamePath, "mods");
+        Directory.CreateDirectory(mods);
+
+        var bundledMod = Path.Combine(resources, "BloodrusherAuthClient-0.2.0.jar");
+        var bundledApi = Path.Combine(resources, "fabric-api-0.119.2+1.21.4.jar");
+        if (!File.Exists(bundledMod) || !File.Exists(bundledApi))
+            throw new FileNotFoundException("Не найдены клиентские файлы Bloodrusher. Переустановите лаунчер.");
+
+        await CopyIfDifferentAsync(bundledMod, Path.Combine(mods, Path.GetFileName(bundledMod)));
+        await CopyIfDifferentAsync(bundledApi, Path.Combine(mods, Path.GetFileName(bundledApi)));
+    }
+
+    private static async Task CopyIfDifferentAsync(string source, string destination)
+    {
+        if (File.Exists(destination))
+        {
+            var sourceInfo = new FileInfo(source);
+            var targetInfo = new FileInfo(destination);
+            if (sourceInfo.Length == targetInfo.Length && sourceInfo.LastWriteTimeUtc <= targetInfo.LastWriteTimeUtc)
+                return;
+        }
+        await using var input = File.OpenRead(source);
+        await using var output = File.Create(destination);
+        await input.CopyToAsync(output);
     }
 
     private void SetBusy(bool busy)
     {
         _busy = busy;
-        BrowseButton.IsEnabled = !busy;
-        NicknameBox.IsEnabled = !busy;
-        InstallButton.IsEnabled = !busy;
+        AuthActionButton.IsEnabled = !busy;
+        AuthModeButton.IsEnabled = !busy;
+        CreateProfileButton.IsEnabled = !busy;
+        ProfilesCombo.IsEnabled = !busy;
         PlayButton.IsEnabled = !busy;
-    }
-
-    private void SetStatus(string message, double progress)
-    {
-        StatusText.Text = message;
-        InstallProgress.Value = progress;
-    }
-
-    private sealed class LauncherSettings
-    {
-        public string GameDirectory { get; set; } = "";
+        LogoutButton.IsEnabled = !busy;
     }
 
     private sealed class InstallMarker
