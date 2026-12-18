@@ -1,8 +1,8 @@
 <Window x:Class="BloodrusherLauncher.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Bloodrusher Launcher" Height="560" Width="860"
-        MinHeight="520" MinWidth="760" WindowStartupLocation="CenterScreen"
+        Title="Bloodrusher Launcher" Height="610" Width="900"
+        MinHeight="570" MinWidth="800" WindowStartupLocation="CenterScreen"
         Background="{StaticResource BackgroundBrush}" Foreground="{StaticResource TextBrush}">
     <Grid>
         <Grid.RowDefinitions>
@@ -17,44 +17,67 @@
                     <TextBlock Text="BLOODRUSHER" FontSize="27" FontWeight="Bold"/>
                     <TextBlock Text="MINECRAFT JAVA • FABRIC EDITION" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="2,5,0,0"/>
                 </StackPanel>
-                <TextBlock Text="0.1.0" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
+                <TextBlock Text="0.2.0" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" Margin="56,36">
+        <Grid Grid.Row="1" Margin="48,28">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="1.15*"/>
-                <ColumnDefinition Width="0.85*"/>
+                <ColumnDefinition Width="1.2*"/>
+                <ColumnDefinition Width="0.8*"/>
             </Grid.ColumnDefinitions>
 
-            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,40,0">
-                <TextBlock Text="ГОТОВ К ИГРЕ?" FontSize="28" FontWeight="Bold"/>
-                <TextBlock Text="Введите игровой ник и нажмите «Играть»." Foreground="{StaticResource MutedBrush}" Margin="0,10,0,28" TextWrapping="Wrap"/>
-                <TextBlock Text="ИГРОВОЙ НИК" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
-                <TextBox x:Name="NicknameBox" Height="48" FontSize="17" Padding="13,9"
+            <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,36,0">
+                <TextBlock x:Name="MainTitle" Text="ПОДГОТОВКА К ИГРЕ" FontSize="27" FontWeight="Bold"/>
+                <TextBlock x:Name="DescriptionText" Text="Выберите папку, в которую установить Minecraft." Foreground="{StaticResource MutedBrush}" Margin="0,9,0,23" TextWrapping="Wrap"/>
+
+                <TextBlock Text="ПАПКА ИГРЫ" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,8"/>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBox x:Name="GameDirectoryBox" Grid.Column="0" Height="42" FontSize="12" Padding="10,8"
+                             Background="#222530" Foreground="White" BorderBrush="#343846"
+                             CaretBrush="White" IsReadOnly="True" VerticalContentAlignment="Center"/>
+                    <Button x:Name="BrowseButton" Grid.Column="1" Content="ОБЗОР" Height="42" Width="88" Margin="8,0,0,0"
+                            Background="#303442" Foreground="White" BorderThickness="0" Cursor="Hand"
+                            Click="BrowseButton_Click"/>
+                </Grid>
+
+                <TextBlock Text="ИГРОВОЙ НИК" FontSize="11" FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}" Margin="0,20,0,8"/>
+                <TextBox x:Name="NicknameBox" Height="46" FontSize="16" Padding="12,8"
                          Background="#222530" Foreground="White" BorderBrush="#343846"
                          CaretBrush="White" MaxLength="16" VerticalContentAlignment="Center"
                          Text="Player"/>
-                <Button x:Name="PlayButton" Content="ИГРАТЬ" Height="54" Margin="0,20,0,0"
-                        FontSize="15" FontWeight="Bold" Background="{StaticResource AccentBrush}"
-                        Foreground="White" BorderThickness="0" Cursor="Hand" Click="PlayButton_Click"/>
-                <TextBlock x:Name="StatusText" Text="Первый запуск загрузит файлы игры и Fabric."
-                           Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,18,0,0"
+
+                <Button x:Name="InstallButton" Content="УСТАНОВИТЬ MINECRAFT" Height="52" Margin="0,18,0,0"
+                        FontSize="14" FontWeight="Bold" Background="{StaticResource AccentBrush}"
+                        Foreground="White" BorderThickness="0" Cursor="Hand" Click="InstallButton_Click"/>
+
+                <Button x:Name="PlayButton" Content="ИГРАТЬ НА BLOODRUSHER" Height="52" Margin="0,18,0,0"
+                        FontSize="14" FontWeight="Bold" Background="{StaticResource AccentBrush}"
+                        Foreground="White" BorderThickness="0" Cursor="Hand" Click="PlayButton_Click"
+                        Visibility="Collapsed"/>
+
+                <TextBlock x:Name="StatusText" Text="После установки кнопка запуска станет доступна."
+                           Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,16,0,0"
                            TextWrapping="Wrap"/>
-                <ProgressBar x:Name="InstallProgress" Height="5" Margin="0,12,0,0"
+                <ProgressBar x:Name="InstallProgress" Height="5" Margin="0,10,0,0"
                              Minimum="0" Maximum="100" Value="0" Background="#282B36"
                              Foreground="{StaticResource AccentBrush}" BorderThickness="0"/>
             </StackPanel>
 
-            <Border Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="26" VerticalAlignment="Center">
+            <Border Grid.Column="1" Background="{StaticResource PanelBrush}" CornerRadius="12" Padding="24" VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="ПАРАМЕТРЫ СБОРКИ" FontSize="11" FontWeight="Bold" Foreground="{StaticResource MutedBrush}" Margin="0,0,0,22"/>
                     <TextBlock Text="Minecraft Java" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
                     <TextBlock Text="1.21.4" FontSize="20" FontWeight="SemiBold" Margin="0,3,0,17"/>
                     <TextBlock Text="Загрузчик модов" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
                     <TextBlock Text="Fabric Loader" FontSize="20" FontWeight="SemiBold" Margin="0,3,0,17"/>
-                    <TextBlock Text="Платформа" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
-                    <TextBlock Text="Windows 10 / 11 x64" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,17"/>
+                    <TextBlock Text="Сервер подключения" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
+                    <TextBlock Text="BloodRusher" FontSize="19" FontWeight="SemiBold" Margin="0,3,0,3"/>
+                    <TextBlock Text="bloodrusher.goida.host" FontSize="12" Foreground="{StaticResource MutedBrush}" TextWrapping="Wrap" Margin="0,0,0,17"/>
                     <TextBlock Text="Режим входа" FontSize="12" Foreground="{StaticResource MutedBrush}"/>
                     <TextBlock Text="Offline nickname" FontSize="15" FontWeight="SemiBold" Margin="0,3,0,0"/>
                 </StackPanel>
@@ -62,7 +85,7 @@
         </Grid>
 
         <Border Grid.Row="2" Background="#151720" Padding="24,13">
-            <TextBlock Text="OFFLINE MODE • Вход по игровому нику без Microsoft-авторизации."
+            <TextBlock Text="BLOODRUSHER • АВТОПОДКЛЮЧЕНИЕ К СЕРВЕРУ ПРИ ЗАПУСКЕ"
                        FontSize="10" Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center"/>
         </Border>
     </Grid>
