@@ -1,6 +1,6 @@
 name: BloodrusherAuth
-version: 0.2.0
+version: 0.3.0
 main: ru.bloodrusher.auth.BloodrusherAuthPlugin
 api-version: '1.21'
 author: Bloodrusher
-description: Bloodrusher launcher account and ticket authentication.
+description: Embedded Bloodrusher ID API, account storage and launcher ticket authentication.
