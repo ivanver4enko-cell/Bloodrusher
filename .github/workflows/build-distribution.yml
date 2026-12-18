@@ -56,7 +56,10 @@ jobs:
           Copy-Item "FabricAuthMod/build/libs/BloodrusherAuthClient-0.2.0.jar" "BloodrusherInstaller/Resources/BloodrusherAuthClient-0.2.0.jar" -Force
           Copy-Item "dist/assets/fabric-api-0.119.2+1.21.4.jar" "BloodrusherInstaller/Resources/fabric-api-0.119.2+1.21.4.jar" -Force
       - name: Publish setup wizard
-        run: dotnet publish BloodrusherInstaller/BloodrusherInstaller.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist/setup
+        shell: pwsh
+        run: |
+          dotnet publish BloodrusherInstaller/BloodrusherInstaller.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -v:minimal -bl:installer.binlog -o dist/setup 2>&1 | Tee-Object -FilePath installer-build.log
+          if ($LASTEXITCODE -ne 0) { throw "BloodrusherSetup publish failed with exit code $LASTEXITCODE" }
       - name: Build API deployment package
         shell: pwsh
         run: |
@@ -76,6 +79,17 @@ jobs:
           New-Item -ItemType Directory -Force -Path "dist/server" | Out-Null
           Copy-Item "BloodrusherAuthPlugin/target/BloodrusherAuthPlugin-0.2.0.jar" "dist/server/BloodrusherAuthPlugin.jar" -Force
           Copy-Item "FabricAuthMod/build/libs/BloodrusherAuthClient-0.2.0.jar" "dist/server/BloodrusherAuthClient.jar" -Force
+      - name: Upload installer diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bloodrusher-Installer-Diagnostics
+          path: |
+            installer-build.log
+            installer.binlog
+          if-no-files-found: ignore
+          retention-days: 7
+
       - name: Upload Bloodrusher setup and server components
         uses: actions/upload-artifact@v4
         with:
