@@ -14,8 +14,8 @@ namespace BloodrusherLauncher;
 public partial class MainWindow : Window
 {
     private const string MinecraftVersion = "1.21.4";
-    private const string ServerAddress = "bloodrusher.goida.host";
-    private const int ServerPort = 25565;
+    private const string ServerAddress = "5.231.75.24";
+    private const int ServerPort = 25707;
 
     private string _gameDirectory = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
