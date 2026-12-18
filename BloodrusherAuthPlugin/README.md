@@ -1,4 +1,4 @@
-# BloodrusherAuth 0.3.0
+# BloodrusherAuth 0.3.1
 
 Paper 1.21.4 plugin that hosts the Bloodrusher ID HTTP API directly inside the Minecraft server.
 
@@ -12,7 +12,7 @@ The plugin provides:
 
 ## Installation
 
-1. Copy `BloodrusherAuthPlugin-0.3.0.jar` into the server's `plugins/` folder.
+1. Copy `BloodrusherAuthPlugin-0.3.1.jar` into the server's `plugins/` folder.
 2. Start or restart Paper once.
 3. Open `plugins/BloodrusherAuth/config.yml`.
 4. Confirm `api.port` matches the HTTP port assigned to the server by the hosting panel. The default is `25998`.
