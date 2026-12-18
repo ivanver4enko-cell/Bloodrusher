@@ -1,0 +1,178 @@
+using System.Diagnostics;
+using System.IO;
+using System.Reflection;
+using System.Text.Json;
+using System.Windows;
+using CmlLib.Core;
+using CmlLib.Core.ModLoaders.FabricMC;
+
+namespace BloodrusherInstaller;
+
+public partial class MainWindow : Window
+{
+    private const string MinecraftVersion = "1.21.4";
+    private const string FabricApiUrl = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.119.2+1.21.4/fabric-api-0.119.2+1.21.4.jar";
+    private string? _installedLauncherPath;
+    private bool _busy;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        InstallPathBox.Text = Path.Combine(
+            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            "Programs", "Bloodrusher");
+    }
+
+    private void BrowseButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        var dialog = new OpenFolderDialog
+        {
+            Title = "Выберите папку установки Bloodrusher",
+            InitialDirectory = Directory.Exists(InstallPathBox.Text)
+                ? InstallPathBox.Text
+                : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+            Multiselect = false
+        };
+        if (dialog.ShowDialog(this) == true)
+            InstallPathBox.Text = dialog.FolderName;
+    }
+
+    private async void InstallButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        var installRoot = Path.GetFullPath(InstallPathBox.Text.Trim());
+        if (string.IsNullOrWhiteSpace(installRoot))
+        {
+            WelcomeError.Text = "Укажите папку установки.";
+            return;
+        }
+
+        _busy = true;
+        InstallButton.IsEnabled = false;
+        WelcomePanel.Visibility = Visibility.Collapsed;
+        ProgressPanel.Visibility = Visibility.Visible;
+
+        try
+        {
+            Directory.CreateDirectory(installRoot);
+            _installedLauncherPath = Path.Combine(installRoot, "BloodrusherLauncher.exe");
+            var resources = Directory.CreateDirectory(Path.Combine(installRoot, "resources")).FullName;
+            var gameRoot = Path.Combine(installRoot, "game");
+
+            SetProgress("Устанавливаем основной лаунчер...", 2);
+            await ExtractResourceAsync("BloodrusherInstaller.BloodrusherLauncher.exe", _installedLauncherPath);
+            var modPath = Path.Combine(resources, "BloodrusherAuthClient-0.2.0.jar");
+            var fabricApiPath = Path.Combine(resources, "fabric-api-0.119.2+1.21.4.jar");
+            await ExtractResourceAsync("BloodrusherInstaller.BloodrusherAuthClient.jar", modPath);
+            await ExtractResourceAsync("BloodrusherInstaller.FabricApi.jar", fabricApiPath);
+
+            using var httpClient = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
+            var fabricInstaller = new FabricInstaller(httpClient);
+            var minecraftPath = new MinecraftPath(gameRoot);
+
+            SetProgress("Устанавливаем Fabric Loader для Minecraft 1.21.4...", 4);
+            var fabricVersionName = await fabricInstaller.Install(MinecraftVersion, minecraftPath);
+
+            var launcher = new MinecraftLauncher(minecraftPath);
+            launcher.FileProgressChanged += (_, args) => Dispatcher.BeginInvoke(() =>
+            {
+                double percent = args.TotalTasks > 0
+                    ? (double)args.ProgressedTasks / args.TotalTasks * 88.0
+                    : 0;
+                SetProgress("Загружаем: " + args.Name, 7 + Math.Clamp(percent, 0, 88));
+            });
+
+            SetProgress("Загружаем Minecraft, библиотеки, ресурсы и Java...", 7);
+            await launcher.InstallAsync(fabricVersionName);
+
+            SetProgress("Устанавливаем клиент авторизации...", 97);
+            var mods = Directory.CreateDirectory(Path.Combine(gameRoot, "mods")).FullName;
+            File.Copy(modPath, Path.Combine(mods, Path.GetFileName(modPath)), true);
+            File.Copy(fabricApiPath, Path.Combine(mods, Path.GetFileName(fabricApiPath)), true);
+
+            var marker = new InstallMarker
+            {
+                MinecraftVersion = MinecraftVersion,
+                FabricVersionName = fabricVersionName
+            };
+            await File.WriteAllTextAsync(
+                Path.Combine(installRoot, "bloodrusher-install.json"),
+                JsonSerializer.Serialize(marker, new JsonSerializerOptions { WriteIndented = true }));
+
+            if (DesktopShortcutCheck.IsChecked == true)
+                await CreateDesktopShortcutAsync(_installedLauncherPath, installRoot);
+
+            SetProgress("Готово.", 100);
+            ProgressPanel.Visibility = Visibility.Collapsed;
+            FinishPanel.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex)
+        {
+            ProgressPanel.Visibility = Visibility.Collapsed;
+            WelcomePanel.Visibility = Visibility.Visible;
+            WelcomeError.Text = "Не удалось завершить установку: " + ex.Message;
+            InstallButton.IsEnabled = true;
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private void SetProgress(string text, double percent)
+    {
+        ProgressStatus.Text = text;
+        ProgressBar.Value = Math.Clamp(percent, 0, 100);
+    }
+
+    private static async Task ExtractResourceAsync(string resourceName, string outputPath)
+    {
+        await using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)
+            ?? throw new FileNotFoundException("В установщике отсутствует ресурс: " + resourceName);
+        await using var destination = File.Create(outputPath);
+        await source.CopyToAsync(destination);
+    }
+
+    private static async Task CreateDesktopShortcutAsync(string targetPath, string workingDirectory)
+    {
+        var desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        var shortcutPath = Path.Combine(desktop, "Bloodrusher Launcher.lnk");
+        string qTarget = targetPath.Replace("'", "''");
+        string qShortcut = shortcutPath.Replace("'", "''");
+        string qWorking = workingDirectory.Replace("'", "''");
+        string script = "$s=(New-Object -ComObject WScript.Shell).CreateShortcut('" + qShortcut +
+                        "');$s.TargetPath='" + qTarget + "';$s.WorkingDirectory='" + qWorking + "';$s.Save()";
+        var start = new ProcessStartInfo
+        {
+            FileName = "powershell.exe",
+            Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script.Replace("\"", "\\\"") + "\"",
+            CreateNoWindow = true,
+            UseShellExecute = false
+        };
+        using var process = Process.Start(start) ?? throw new InvalidOperationException("Не удалось создать ярлык.");
+        await process.WaitForExitAsync();
+        if (process.ExitCode != 0)
+            throw new InvalidOperationException("Windows не смог создать ярлык на рабочем столе.");
+    }
+
+    private void FinishButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (LaunchAfterInstallCheck.IsChecked == true && !string.IsNullOrWhiteSpace(_installedLauncherPath))
+        {
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = _installedLauncherPath,
+                WorkingDirectory = Path.GetDirectoryName(_installedLauncherPath)!,
+                UseShellExecute = true
+            });
+        }
+        Close();
+    }
+
+    private sealed class InstallMarker
+    {
+        public string MinecraftVersion { get; set; } = "";
+        public string FabricVersionName { get; set; } = "";
+    }
+}

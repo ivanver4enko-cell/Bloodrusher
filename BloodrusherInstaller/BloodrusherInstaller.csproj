@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>BloodrusherSetup</AssemblyName>
+    <RootNamespace>BloodrusherInstaller</RootNamespace>
+    <Version>0.3.0</Version>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="CmlLib.Core" Version="4.1.0" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources\BloodrusherLauncher.exe" Condition="Exists('Resources\BloodrusherLauncher.exe')">
+      <LogicalName>BloodrusherInstaller.BloodrusherLauncher.exe</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\BloodrusherAuthClient-0.2.0.jar" Condition="Exists('Resources\BloodrusherAuthClient-0.2.0.jar')">
+      <LogicalName>BloodrusherInstaller.BloodrusherAuthClient.jar</LogicalName>
+    </EmbeddedResource>
+    <EmbeddedResource Include="Resources\fabric-api-0.119.2+1.21.4.jar" Condition="Exists('Resources\fabric-api-0.119.2+1.21.4.jar')">
+      <LogicalName>BloodrusherInstaller.FabricApi.jar</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

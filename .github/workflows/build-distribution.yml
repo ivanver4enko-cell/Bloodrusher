@@ -1,0 +1,101 @@
+name: Build Bloodrusher Distribution
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'BloodrusherLauncher/**'
+      - 'BloodrusherInstaller/**'
+      - 'BloodrusherApi/**'
+      - 'BloodrusherAuthPlugin/**'
+      - 'FabricAuthMod/**'
+      - '.github/workflows/build-distribution.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - name: Set up .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.12'
+
+      - name: Build Fabric authentication mod
+        working-directory: FabricAuthMod
+        run: gradle --no-daemon clean build
+
+      - name: Download Fabric API runtime
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/assets" | Out-Null
+          Invoke-WebRequest -Uri "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.119.2+1.21.4/fabric-api-0.119.2+1.21.4.jar" -OutFile "dist/assets/fabric-api-0.119.2+1.21.4.jar"
+
+      - name: Publish main launcher
+        shell: pwsh
+        run: |
+          dotnet publish BloodrusherLauncher/BloodrusherLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist/launcher
+          if (!(Test-Path "dist/launcher/BloodrusherLauncher.exe")) { throw "Launcher executable was not produced." }
+
+      - name: Stage installer resources
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "BloodrusherInstaller/Resources" | Out-Null
+          Copy-Item "dist/launcher/BloodrusherLauncher.exe" "BloodrusherInstaller/Resources/BloodrusherLauncher.exe" -Force
+          Copy-Item "FabricAuthMod/build/libs/BloodrusherAuthClient-0.2.0.jar" "BloodrusherInstaller/Resources/BloodrusherAuthClient-0.2.0.jar" -Force
+          Copy-Item "dist/assets/fabric-api-0.119.2+1.21.4.jar" "BloodrusherInstaller/Resources/fabric-api-0.119.2+1.21.4.jar" -Force
+
+      - name: Publish setup wizard
+        run: dotnet publish BloodrusherInstaller/BloodrusherInstaller.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist/setup
+
+      - name: Build API deployment package
+        shell: pwsh
+        run: |
+          dotnet publish BloodrusherApi/BloodrusherApi.csproj -c Release -r linux-x64 --self-contained false -o dist/api
+          Copy-Item "BloodrusherApi/Dockerfile" "dist/api/Dockerfile"
+          Copy-Item "BloodrusherApi/README.md" "dist/api/README.md"
+
+      - name: Build Paper plugin
+        working-directory: BloodrusherAuthPlugin
+        run: mvn -B clean package
+
+      - name: Assemble downloadable files
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "dist/server" | Out-Null
+          Copy-Item "BloodrusherAuthPlugin/target/BloodrusherAuthPlugin-0.1.0.jar" "dist/server/BloodrusherAuthPlugin.jar" -Force
+          Copy-Item "FabricAuthMod/build/libs/BloodrusherAuthClient-0.2.0.jar" "dist/server/BloodrusherAuthClient.jar" -Force
+          Copy-Item "BloodrusherApi/appsettings.json" "dist/api/appsettings.json" -Force
+          Copy-Item "BloodrusherApi/Store.cs" "dist/api/Store.cs" -Force
+          Copy-Item "BloodrusherApi/Program.cs" "dist/api/Program.cs" -Force
+          Copy-Item "BloodrusherApi/BloodrusherApi.csproj" "dist/api/BloodrusherApi.csproj" -Force
+          Copy-Item "BloodrusherInstaller/README.md" "dist/setup/INSTALLER-README.txt" -ErrorAction SilentlyContinue
+
+      - name: Upload Bloodrusher setup and server components
+        uses: actions/upload-artifact@v4
+        with:
+          name: Bloodrusher-Distribution
+          path: |
+            dist/setup/BloodrusherSetup.exe
+            dist/server/*
+            dist/api/*
+          if-no-files-found: error
+          retention-days: 30
