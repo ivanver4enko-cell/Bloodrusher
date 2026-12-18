@@ -1,9 +1,10 @@
 using System.IO;
+using System.Net.Http;
 using System.Text.RegularExpressions;
 using System.Windows;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
-using CmlLib.Core.Installers;
+using CmlLib.Core.ModLoaders.FabricMC;
 using CmlLib.Core.ProcessBuilder;
 
 namespace BloodrusherLauncher;
