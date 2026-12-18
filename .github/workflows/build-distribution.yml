@@ -6,7 +6,6 @@ on:
     paths:
       - 'BloodrusherLauncher/**'
       - 'BloodrusherInstaller/**'
-      - 'BloodrusherApi/**'
       - 'BloodrusherAuthPlugin/**'
       - 'FabricAuthMod/**'
       - '.github/workflows/build-distribution.yml'
@@ -60,16 +59,6 @@ jobs:
         run: |
           dotnet publish BloodrusherInstaller/BloodrusherInstaller.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -v:minimal -bl:installer.binlog -o dist/setup 2>&1 | Tee-Object -FilePath installer-build.log
           if ($LASTEXITCODE -ne 0) { throw "BloodrusherSetup publish failed with exit code $LASTEXITCODE" }
-      - name: Build API deployment package
-        shell: pwsh
-        run: |
-          dotnet publish BloodrusherApi/BloodrusherApi.csproj -c Release -r linux-x64 --self-contained false -o dist/api
-          Copy-Item "BloodrusherApi/Dockerfile" "dist/api/Dockerfile"
-          Copy-Item "BloodrusherApi/README.md" "dist/api/README.md"
-          Copy-Item "BloodrusherApi/appsettings.json" "dist/api/appsettings.json" -Force
-          Copy-Item "BloodrusherApi/Store.cs" "dist/api/Store.cs" -Force
-          Copy-Item "BloodrusherApi/Program.cs" "dist/api/Program.cs" -Force
-          Copy-Item "BloodrusherApi/BloodrusherApi.csproj" "dist/api/BloodrusherApi.csproj" -Force
       - name: Build Paper plugin
         working-directory: BloodrusherAuthPlugin
         run: mvn -B clean package
@@ -77,8 +66,9 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path "dist/server" | Out-Null
-          Copy-Item "BloodrusherAuthPlugin/target/BloodrusherAuthPlugin-0.2.0.jar" "dist/server/BloodrusherAuthPlugin.jar" -Force
+          Copy-Item "BloodrusherAuthPlugin/target/BloodrusherAuthPlugin-0.3.0.jar" "dist/server/BloodrusherAuthPlugin.jar" -Force
           Copy-Item "FabricAuthMod/build/libs/BloodrusherAuthClient-0.2.0.jar" "dist/server/BloodrusherAuthClient.jar" -Force
+          Copy-Item "BloodrusherAuthPlugin/README.md" "dist/server/BloodrusherAuthPlugin-README.md" -Force
       - name: Upload installer diagnostics
         if: always()
         uses: actions/upload-artifact@v4
@@ -97,6 +87,5 @@ jobs:
           path: |
             dist/setup/BloodrusherSetup.exe
             dist/server/*
-            dist/api/*
           if-no-files-found: error
           retention-days: 30

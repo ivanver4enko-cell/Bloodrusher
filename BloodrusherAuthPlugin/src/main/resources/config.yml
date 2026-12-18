@@ -1,9 +1,17 @@
-# API address reachable from the Paper server.
-api-base-url: "http://5.231.75.24:25998"
+# Bloodrusher ID API is hosted directly by this Paper plugin.
+# Use the HTTP port assigned to this Minecraft server by the hosting panel.
+api:
+  bind-address: "0.0.0.0"
+  port: 25998
 
-# Paste the same private key configured in BloodrusherApi as Bloodrusher__ServerKey.
-# Never share it or commit a real key to a public repository.
-server-key: "REPLACE_WITH_RANDOM_64_HEX_CHARACTER_KEY"
+  # Bloodrusher ID session lifetime.
+  session-days: 30
 
-# Maximum time to validate a ticket after a player joins.
+  # One-time launcher ticket lifetime.
+  ticket-seconds: 90
+
+  # Maximum register/login attempts per source IP per minute.
+  requests-per-minute: 12
+
+# How long an unverified player can remain connected.
 auth-timeout-seconds: 15
