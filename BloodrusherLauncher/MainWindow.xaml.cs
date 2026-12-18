@@ -15,6 +15,7 @@ public partial class MainWindow : Window
     private readonly ApiClient _api = new();
     private readonly string _root = AppContext.BaseDirectory.TrimEnd(Path.DirectorySeparatorChar);
     private string? _token;
+    private string? _savedLogin;
     private bool _registerMode;
     private bool _busy;
     private List<PlayerProfile> _profiles = [];
@@ -28,7 +29,10 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
-        _token = SessionStore.Load();
+        var saved = SessionStore.Load();
+        _token = saved?.Token;
+        _savedLogin = saved?.Login;
+
         if (string.IsNullOrWhiteSpace(_token))
         {
             ShowAuth();
@@ -41,6 +45,7 @@ public partial class MainWindow : Window
         {
             SessionStore.Clear();
             _token = null;
+            _savedLogin = null;
             ShowAuth();
         }
     }
@@ -79,15 +84,14 @@ public partial class MainWindow : Window
         SetBusy(true);
         try
         {
-            AuthResponse response;
-            if (_registerMode)
-                response = await _api.RegisterAsync(login, password);
-            else
-                response = await _api.LoginAsync(login, password);
+            AuthResponse response = _registerMode
+                ? await _api.RegisterAsync(login, password)
+                : await _api.LoginAsync(login, password);
 
             _token = response.AccessToken;
+            _savedLogin = response.Login;
             _api.AccessToken = _token;
-            SessionStore.Save(_token);
+            SessionStore.Save(_token, _savedLogin);
             await ShowDashboardAsync();
         }
         catch (Exception ex)
@@ -103,12 +107,13 @@ public partial class MainWindow : Window
         _profiles = await _api.GetProfilesAsync();
         ProfilesCombo.ItemsSource = _profiles;
         if (_profiles.Count > 0) ProfilesCombo.SelectedIndex = 0;
-        AccountLabel.Text = LoginBox.Text.Trim();
+        AccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
         AuthView.Visibility = Visibility.Collapsed;
         DashboardView.Visibility = Visibility.Visible;
         DashboardMessage.Text = _profiles.Count == 0
             ? "Создайте первый игровой профиль, чтобы начать игру."
             : "";
+        DashboardMessage.Foreground = System.Windows.Media.Brushes.Salmon;
         GameStatus.Text = $"Minecraft Java {MinecraftVersion}  •  Fabric  •  {ServerAddress}:{ServerPort}";
     }
 
@@ -142,6 +147,7 @@ public partial class MainWindow : Window
         SetBusy(true);
         try { await _api.LogoutAsync(); } catch { }
         _token = null;
+        _savedLogin = null;
         _api.AccessToken = null;
         SessionStore.Clear();
         _profiles.Clear();
@@ -190,7 +196,6 @@ public partial class MainWindow : Window
             });
 
             await launcher.InstallAsync(marker.FabricVersionName);
-            // The profile UUID is stable in Bloodrusher ID; the server plugin associates this ticket with that profile.
             var session = new MSession(profile.Nickname, "bloodrusher", profile.Id.ToString("N"));
             var options = new MLaunchOption
             {
