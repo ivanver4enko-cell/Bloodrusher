@@ -14,8 +14,8 @@
         <Border Grid.Row="0" Background="#151720" Padding="30,22">
             <Grid>
                 <StackPanel>
-                    <TextBlock Text="BLOODRUSHER" FontSize="27" FontWeight="Bold" CharacterSpacing="180"/>
-                    <TextBlock Text="MINECRAFT JAVA • FABRIC EDITION" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="2,5,0,0" CharacterSpacing="120"/>
+                    <TextBlock Text="BLOODRUSHER" FontSize="27" FontWeight="Bold"/>
+                    <TextBlock Text="MINECRAFT JAVA • FABRIC EDITION" FontSize="10" Foreground="{StaticResource MutedBrush}" Margin="2,5,0,0"/>
                 </StackPanel>
                 <TextBlock Text="0.1.0" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="{StaticResource MutedBrush}"/>
             </Grid>
