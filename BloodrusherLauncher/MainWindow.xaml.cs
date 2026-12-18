@@ -174,8 +174,6 @@ public partial class MainWindow : Window
         GameProgress.Value = 0;
         try
         {
-            GameStatus.Text = "Запрашиваем одноразовый пропуск...";
-            var ticket = await _api.CreateTicketAsync(profile.Id);
             var gamePath = Path.Combine(_root, "game");
             var markerPath = Path.Combine(_root, "bloodrusher-install.json");
             if (!File.Exists(markerPath))
@@ -196,6 +194,10 @@ public partial class MainWindow : Window
             });
 
             await launcher.InstallAsync(marker.FabricVersionName);
+
+            // Issue the 90-second one-time ticket only after any required downloads finish.
+            GameStatus.Text = "Запрашиваем одноразовый пропуск...";
+            var ticket = await _api.CreateTicketAsync(profile.Id);
             var session = new MSession(profile.Nickname, "bloodrusher", profile.Id.ToString("N"));
             var options = new MLaunchOption
             {

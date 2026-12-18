@@ -2,7 +2,9 @@ package ru.bloodrusher.auth;
 
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
+import org.bukkit.NamespacedKey;
 import org.bukkit.entity.Player;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.BlockBreakEvent;
@@ -39,6 +41,7 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
     private static final String CHANNEL = "bloodrusher:auth";
     private static final Pattern TOKEN_PATTERN = Pattern.compile("^BR1:([A-Za-z0-9_-]{40,100})$");
     private static final Pattern NICK_PATTERN = Pattern.compile("^[A-Za-z0-9_]{3,16}$");
+    private static final Pattern PROFILE_ID_PATTERN = Pattern.compile("\\\"profileId\\\"\\s*:\\s*\\\"([0-9a-fA-F-]{36})\\\"");
 
     private final Map<UUID, PlayerState> pending = new ConcurrentHashMap<>();
     private HttpClient http;
@@ -66,6 +69,10 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
         for (Player player : Bukkit.getOnlinePlayers()) {
             PlayerState state = pending.remove(player.getUniqueId());
             if (state != null) restore(player, state);
+            player.getPersistentDataContainer().set(
+                    new NamespacedKey(this, "profile_id"),
+                    PersistentDataType.STRING,
+                    acceptedProfileId);
         }
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
@@ -124,6 +131,7 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
 
     private void verifyWithApi(Player player, String ticket) {
         boolean valid = false;
+        String profileId = null;
         String error = "Сервер авторизации временно недоступен.";
         try {
             if (serverKey.length() < 32 || serverKey.startsWith("REPLACE_"))
@@ -145,6 +153,7 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
         }
 
         final boolean accepted = valid;
+        final String acceptedProfileId = profileId;
         final String failureMessage = error;
         Bukkit.getScheduler().runTask(this, () -> {
             if (!player.isOnline() || !pending.containsKey(player.getUniqueId())) return;
