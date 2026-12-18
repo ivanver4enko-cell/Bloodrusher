@@ -16,11 +16,11 @@ app.MapPost("/api/auth/register", async (RegisterRequest request) =>
 {
     var login = (request.Login ?? "").Trim();
     if (!Regex.IsMatch(login, "^[A-Za-z0-9_.-]{3,32}$"))
-        return Results.BadRequest(new { error = "Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание." });
+        return (IResult)Results.BadRequest(new { error = "Логин: 3–32 символа, латиница, цифры, точка, дефис или подчёркивание." });
     if (string.IsNullOrEmpty(request.Password) || request.Password.Length < 10 || request.Password.Length > 128)
-        return Results.BadRequest(new { error = "Пароль должен содержать от 10 до 128 символов." });
+        return (IResult)Results.BadRequest(new { error = "Пароль должен содержать от 10 до 128 символов." });
     var token = await store.RegisterAsync(login, request.Password);
-    return token is null ? Results.Conflict(new { error = "Этот логин уже занят." })
+    return token is null ? (IResult)Results.Conflict(new { error = "Этот логин уже занят." })
         : Results.Ok(new { accessToken = token, login });
 });
 
@@ -28,15 +28,15 @@ app.MapPost("/api/auth/login", async (LoginRequest request) =>
 {
     var login = (request.Login ?? "").Trim();
     if (login.Length is < 3 or > 32 || string.IsNullOrEmpty(request.Password))
-        return Results.BadRequest(new { error = "Проверьте логин и пароль." });
+        return (IResult)Results.BadRequest(new { error = "Проверьте логин и пароль." });
     var token = await store.LoginAsync(login, request.Password);
-    return token is null ? Results.Unauthorized() : Results.Ok(new { accessToken = token, login });
+    return token is null ? (IResult)Results.Unauthorized() : Results.Ok(new { accessToken = token, login });
 });
 
 app.MapPost("/api/auth/logout", async (HttpContext context) =>
 {
     var token = ReadBearer(context);
-    if (token is null) return Results.Unauthorized();
+    if (token is null) return (IResult)Results.Unauthorized();
     await store.RevokeSessionAsync(token);
     return Results.Ok(new { success = true });
 });
@@ -44,38 +44,38 @@ app.MapPost("/api/auth/logout", async (HttpContext context) =>
 app.MapGet("/api/profiles", async (HttpContext context) =>
 {
     var account = await store.ValidateSessionAsync(ReadBearer(context));
-    return account is null ? Results.Unauthorized() : Results.Ok(await store.GetProfilesAsync(account.Value));
+    return account is null ? (IResult)Results.Unauthorized() : Results.Ok(await store.GetProfilesAsync(account.Value));
 });
 
 app.MapPost("/api/profiles", async (HttpContext context, CreateProfileRequest request) =>
 {
     var account = await store.ValidateSessionAsync(ReadBearer(context));
-    if (account is null) return Results.Unauthorized();
+    if (account is null) return (IResult)Results.Unauthorized();
     var nickname = (request.Nickname ?? "").Trim();
     if (!Regex.IsMatch(nickname, "^[A-Za-z0-9_]{3,16}$"))
-        return Results.BadRequest(new { error = "Ник должен содержать 3–16 латинских букв, цифр или подчёркиваний." });
+        return (IResult)Results.BadRequest(new { error = "Ник должен содержать 3–16 латинских букв, цифр или подчёркиваний." });
     var profile = await store.CreateProfileAsync(account.Value, nickname);
-    return profile is null ? Results.Conflict(new { error = "Этот игровой ник уже занят." }) : Results.Ok(profile);
+    return profile is null ? (IResult)Results.Conflict(new { error = "Этот игровой ник уже занят." }) : Results.Ok(profile);
 });
 
 app.MapPost("/api/tickets", async (HttpContext context, CreateTicketRequest request) =>
 {
     var account = await store.ValidateSessionAsync(ReadBearer(context));
-    if (account is null) return Results.Unauthorized();
+    if (account is null) return (IResult)Results.Unauthorized();
     var ticket = await store.CreateTicketAsync(account.Value, request.ProfileId);
-    return ticket is null ? Results.NotFound(new { error = "Игровой профиль не найден." }) : Results.Ok(ticket);
+    return ticket is null ? (IResult)Results.NotFound(new { error = "Игровой профиль не найден." }) : Results.Ok(ticket);
 });
 
 app.MapPost("/internal/v1/tickets/consume", async (HttpContext context, ConsumeTicketRequest request) =>
 {
     var expected = builder.Configuration["Bloodrusher:ServerKey"] ?? "";
     var supplied = context.Request.Headers["X-Bloodrusher-Server-Key"].FirstOrDefault() ?? "";
-    if (expected.Length < 32 || !FixedEquals(expected, supplied)) return Results.Unauthorized();
+    if (expected.Length < 32 || !FixedEquals(expected, supplied)) return (IResult)Results.Unauthorized();
     if (string.IsNullOrWhiteSpace(request.Ticket) || request.Ticket.Length > 128
         || !Regex.IsMatch(request.Nickname ?? "", "^[A-Za-z0-9_]{3,16}$"))
-        return Results.BadRequest(new { valid = false });
+        return (IResult)Results.BadRequest(new { valid = false });
     var profile = await store.ConsumeTicketAsync(request.Ticket, request.Nickname!);
-    return profile is null ? Results.Ok(new { valid = false })
+    return profile is null ? (IResult)Results.Ok(new { valid = false })
         : Results.Ok(new { valid = true, profileId = profile.Id, nickname = profile.Nickname });
 });
 

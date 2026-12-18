@@ -44,7 +44,7 @@
         <Border Grid.Row="0" Background="#151821" Padding="30,14">
             <Grid>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="BLOODRUSHER" FontSize="24" FontWeight="ExtraBold" LetterSpacing="2"/>
+                    <TextBlock Text="BLOODRUSHER" FontSize="24" FontWeight="ExtraBold"/>
                     <TextBlock Text="MINECRAFT NETWORK" FontSize="9" Foreground="#8F94A4" Margin="1,2,0,0"/>
                 </StackPanel>
                 <TextBlock Text="LAUNCHER  •  0.3.0" HorizontalAlignment="Right"
@@ -123,7 +123,7 @@
                         <TextBlock Text="5.231.75.24:25707" Foreground="#969BA9" FontSize="12"/>
                         <TextBlock Text="1.21.4  •  Fabric" Foreground="#969BA9" FontSize="12" Margin="0,3,0,22"/>
                         <Border Height="1" Background="#303441" Margin="0,0,0,17"/>
-                        <Button Content="ВЫЙТИ ИЗ АККАУНТА" Background="#303441"
+                        <Button x:Name="LogoutButton" Content="ВЫЙТИ ИЗ АККАУНТА" Background="#303441"
                                 Height="42" Click="LogoutButton_Click"/>
                         <TextBlock Text="Пароль аккаунта не используется как игровой ник."
                                    Foreground="#777D8C" FontSize="10" TextWrapping="Wrap" Margin="0,16,0,0"/>
