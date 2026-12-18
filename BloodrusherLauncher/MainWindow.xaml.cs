@@ -1,10 +1,9 @@
-using System.Diagnostics;
 using System.IO;
 using System.Text.RegularExpressions;
 using System.Windows;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
-using CmlLib.Core.ModLoaders.FabricMC;
+using CmlLib.Core.Installers;
 using CmlLib.Core.ProcessBuilder;
 
 namespace BloodrusherLauncher;
@@ -62,26 +61,17 @@ public partial class MainWindow : Window
                 });
             };
 
-            var fabricInstaller = new FabricInstaller(new HttpClient());
-            SetStatus("Получение версии Fabric…", 5);
+            using var httpClient = new HttpClient();
+            var fabricInstaller = new FabricInstaller(httpClient);
+            SetStatus("Установка Fabric для Minecraft 1.21.4…", 5);
             var fabricVersionName = await fabricInstaller.Install(MinecraftVersion, minecraftPath);
 
-            SetStatus("Загрузка Minecraft, библиотек и ресурсов…", 10);
+            SetStatus("Загрузка Minecraft, библиотек, ресурсов и Java…", 10);
             await launcher.InstallAsync(fabricVersionName);
-
-            SetStatus("Проверка Java 21…", 96);
-            var installedVersion = await launcher.GetVersionAsync(fabricVersionName);
-            var javaPath = await launcher.GetJavaPath(installedVersion);
-            if (string.IsNullOrWhiteSpace(javaPath) || !File.Exists(javaPath))
-            {
-                throw new InvalidOperationException(
-                    "Не найдена Java для Minecraft 1.21.4. Установите 64-разрядную Java 21 и повторите запуск.");
-            }
 
             var launchOptions = new MLaunchOption
             {
                 Session = MSession.CreateOfflineSession(nickname),
-                JavaPath = javaPath,
                 MinimumRamMb = 1024,
                 MaximumRamMb = 4096,
                 GameLauncherName = "Bloodrusher",
@@ -100,7 +90,7 @@ public partial class MainWindow : Window
         {
             SetStatus("Не удалось запустить игру.", 0);
             MessageBox.Show(
-                $"Ошибка запуска:\n\n{ex.Message}\n\nПодробности: %AppData%\\.bloodrusher\\game",
+                $"Ошибка запуска:\n\n{ex.Message}\n\nПапка игры: %AppData%\\.bloodrusher\\game",
                 "Bloodrusher Launcher", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
