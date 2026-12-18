@@ -73,7 +73,7 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
         getServer().getMessenger().registerIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
 
-        getLogger().info("BloodrusherAuth 0.3.0 enabled. Accounts and game tickets are hosted by this plugin.");
+        getLogger().info("BloodrusherAuth 0.3.1 enabled. Accounts and game tickets are hosted by this plugin.");
     }
 
     @Override
