@@ -26,50 +26,70 @@ import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.plugin.messaging.PluginMessageListener;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.net.URI;
-import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
-import java.time.Duration;
+import java.io.File;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 import java.util.regex.Pattern;
 
 public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener, PluginMessageListener {
     private static final String CHANNEL = "bloodrusher:auth";
     private static final Pattern TOKEN_PATTERN = Pattern.compile("^BR1:([A-Za-z0-9_-]{40,100})$");
     private static final Pattern NICK_PATTERN = Pattern.compile("^[A-Za-z0-9_]{3,16}$");
-    private static final Pattern PROFILE_ID_PATTERN = Pattern.compile("\\\"profileId\\\"\\s*:\\s*\\\"([0-9a-fA-F-]{36})\\\"");
 
     private final Map<UUID, PlayerState> pending = new ConcurrentHashMap<>();
-    private HttpClient http;
-    private String apiUrl;
-    private String serverKey;
+    private AuthDatabase database;
+    private ApiServer apiServer;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        apiUrl = getConfig().getString("api-base-url", "http://5.231.75.24:25998").replaceAll("/+$", "");
-        serverKey = getConfig().getString("server-key", "");
-        http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(3)).build();
+
+        try {
+            int sessionDays = getConfig().getInt("api.session-days", 30);
+            int ticketSeconds = getConfig().getInt("api.ticket-seconds", 90);
+            int requestsPerMinute = getConfig().getInt("api.requests-per-minute", 12);
+            String bindAddress = getConfig().getString("api.bind-address", "0.0.0.0");
+            int port = getConfig().getInt("api.port", 25998);
+
+            database = new AuthDatabase(
+                    new File(getDataFolder(), "bloodrusher.db").toPath(),
+                    sessionDays,
+                    ticketSeconds);
+            database.initialize();
+
+            apiServer = new ApiServer(database, bindAddress, port, requestsPerMinute, getLogger());
+            apiServer.start();
+            getLogger().info("Bloodrusher ID API listening on " + bindAddress + ":" + port);
+        } catch (Exception exception) {
+            getLogger().log(Level.SEVERE,
+                    "Could not start Bloodrusher ID API. Check the configured host and port.", exception);
+            getServer().getPluginManager().disablePlugin(this);
+            return;
+        }
 
         getServer().getPluginManager().registerEvents(this, this);
         getServer().getMessenger().registerIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, CHANNEL);
 
-        getLogger().info("BloodrusherAuth 0.2.0 enabled.");
-        if (serverKey.length() < 32 || serverKey.startsWith("REPLACE_"))
-            getLogger().severe("API server-key is not configured. Authentication will fail closed.");
+        getLogger().info("BloodrusherAuth 0.3.0 enabled. Accounts and game tickets are hosted by this plugin.");
     }
 
     @Override
     public void onDisable() {
+        if (apiServer != null) {
+            apiServer.close();
+            apiServer = null;
+        }
+
         for (Player player : Bukkit.getOnlinePlayers()) {
             PlayerState state = pending.remove(player.getUniqueId());
-            if (state != null) restore(player, state);
+            if (state != null) {
+                restore(player, state);
+            }
         }
+
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
     }
@@ -89,7 +109,9 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
         player.setCollidable(false);
 
         for (Player other : Bukkit.getOnlinePlayers()) {
-            if (other.equals(player)) continue;
+            if (other.equals(player)) {
+                continue;
+            }
             other.hidePlayer(this, player);
             player.hidePlayer(this, other);
         }
@@ -106,84 +128,79 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
 
     @Override
     public void onPluginMessageReceived(String channel, Player player, byte[] message) {
-        if (!CHANNEL.equals(channel) || player == null || !pending.containsKey(player.getUniqueId()))
+        if (!CHANNEL.equals(channel) || player == null || !pending.containsKey(player.getUniqueId())) {
             return;
+        }
 
         if (message == null || message.length > 256) {
             deny(player, "Некорректный пакет авторизации.");
             return;
         }
 
-        String payload = new String(message, StandardCharsets.UTF_8);
+        String payload = new String(message, java.nio.charset.StandardCharsets.UTF_8);
         var matcher = TOKEN_PATTERN.matcher(payload);
         if (!matcher.matches() || !NICK_PATTERN.matcher(player.getName()).matches()) {
             deny(player, "Некорректный пропуск Bloodrusher.");
             return;
         }
 
+        UUID playerId = player.getUniqueId();
+        String nickname = player.getName();
         String ticket = matcher.group(1);
-        Bukkit.getScheduler().runTaskAsynchronously(this, () -> verifyWithApi(player, ticket));
+        Bukkit.getScheduler().runTaskAsynchronously(this,
+                () -> verifyTicket(playerId, nickname, ticket));
     }
 
-    private void verifyWithApi(Player player, String ticket) {
-        boolean valid = false;
-        String profileId = null;
-        String error = "Сервер авторизации временно недоступен.";
+    private void verifyTicket(UUID playerId, String nickname, String ticket) {
+        AuthDatabase.ProfileRecord profile = null;
         try {
-            if (serverKey.length() < 32 || serverKey.startsWith("REPLACE_"))
-                throw new IllegalStateException("Server key is not configured");
-
-            String body = "{\"ticket\":\"" + ticket + "\",\"nickname\":\"" + player.getName() + "\"}";
-            HttpRequest request = HttpRequest.newBuilder()
-                    .uri(URI.create(apiUrl + "/internal/v1/tickets/consume"))
-                    .timeout(Duration.ofSeconds(5))
-                    .header("Content-Type", "application/json")
-                    .header("X-Bloodrusher-Server-Key", serverKey)
-                    .POST(HttpRequest.BodyPublishers.ofString(body))
-                    .build();
-            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
-            valid = response.statusCode() == 200 && response.body().contains("\"valid\":true");
-            if (valid) {
-                var idMatcher = PROFILE_ID_PATTERN.matcher(response.body());
-                if (idMatcher.find()) profileId = idMatcher.group(1);
-                else valid = false;
-            }
-            if (!valid) error = "Пропуск истёк, уже использован или не принадлежит этому нику.";
-        } catch (Exception ex) {
-            getLogger().warning("Ticket verification failed: " + ex.getMessage());
+            profile = database.consumeTicket(ticket, nickname);
+        } catch (Exception exception) {
+            getLogger().log(Level.WARNING, "Local ticket verification failed.", exception);
         }
 
-        final boolean accepted = valid;
-        final String acceptedProfileId = profileId;
-        final String failureMessage = error;
+        AuthDatabase.ProfileRecord verifiedProfile = profile;
         Bukkit.getScheduler().runTask(this, () -> {
-            if (!player.isOnline() || !pending.containsKey(player.getUniqueId())) return;
-            if (!accepted) {
-                deny(player, failureMessage);
+            Player player = Bukkit.getPlayer(playerId);
+            if (player == null || !player.isOnline() || !pending.containsKey(playerId)) {
                 return;
             }
 
-            PlayerState state = pending.remove(player.getUniqueId());
-            if (state != null) restore(player, state);
+            if (verifiedProfile == null) {
+                deny(player, "Пропуск истёк, уже использован или не принадлежит этому нику.");
+                return;
+            }
+
+            PlayerState state = pending.remove(playerId);
+            if (state != null) {
+                restore(player, state);
+            }
+
             player.getPersistentDataContainer().set(
                     new NamespacedKey(this, "profile_id"),
                     PersistentDataType.STRING,
-                    acceptedProfileId);
+                    verifiedProfile.id());
+
             for (Player other : Bukkit.getOnlinePlayers()) {
-                if (other.equals(player)) continue;
+                if (other.equals(player)) {
+                    continue;
+                }
                 other.showPlayer(this, player);
                 player.showPlayer(this, other);
             }
+
             player.sendMessage(ChatColor.GREEN + "[Bloodrusher] Аккаунт подтверждён. Добро пожаловать!");
             Bukkit.broadcastMessage(ChatColor.GREEN + "[Bloodrusher] " + ChatColor.WHITE
                     + player.getName() + ChatColor.GRAY + " вошёл на сервер.");
-            getLogger().info("Authenticated profile nickname " + player.getName());
+            getLogger().info("Authenticated profile nickname " + verifiedProfile.nickname());
         });
     }
 
     private void deny(Player player, String message) {
         Bukkit.getScheduler().runTask(this, () -> {
-            if (player.isOnline()) player.kickPlayer(ChatColor.RED + message);
+            if (player.isOnline()) {
+                player.kickPlayer(ChatColor.RED + message);
+            }
         });
     }
 
@@ -197,28 +214,32 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
         player.setInvulnerable(state.invulnerable);
         player.setCollidable(state.collidable);
         player.setAllowFlight(state.allowFlight);
-        if (state.allowFlight) player.setFlying(state.flying);
+        if (state.allowFlight) {
+            player.setFlying(state.flying);
+        }
     }
 
-    @EventHandler public void onMove(PlayerMoveEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @EventHandler public void onInteract(PlayerInteractEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @EventHandler public void onInteractEntity(PlayerInteractEntityEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @EventHandler public void onBreak(BlockBreakEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @EventHandler public void onPlace(BlockPlaceEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @EventHandler public void onDrop(PlayerDropItemEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @EventHandler public void onPickup(EntityPickupItemEvent e) { if (e.getEntity() instanceof Player p && isPending(p)) e.setCancelled(true); }
-    @EventHandler public void onInventoryClick(InventoryClickEvent e) { if (e.getWhoClicked() instanceof Player p && isPending(p)) e.setCancelled(true); }
-    @EventHandler public void onInventoryDrag(InventoryDragEvent e) { if (e.getWhoClicked() instanceof Player p && isPending(p)) e.setCancelled(true); }
-    @EventHandler public void onSwap(PlayerSwapHandItemsEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @EventHandler public void onCommand(PlayerCommandPreprocessEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @SuppressWarnings("deprecation") @EventHandler public void onChat(AsyncPlayerChatEvent e) { if (isPending(e.getPlayer())) e.setCancelled(true); }
-    @EventHandler public void onDamage(EntityDamageEvent e) { if (e.getEntity() instanceof Player p && isPending(p)) e.setCancelled(true); }
-    @EventHandler public void onFood(FoodLevelChangeEvent e) { if (e.getEntity() instanceof Player p && isPending(p)) e.setCancelled(true); }
+    @EventHandler public void onMove(PlayerMoveEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @EventHandler public void onInteract(PlayerInteractEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @EventHandler public void onInteractEntity(PlayerInteractEntityEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @EventHandler public void onBreak(BlockBreakEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @EventHandler public void onPlace(BlockPlaceEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @EventHandler public void onDrop(PlayerDropItemEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @EventHandler public void onPickup(EntityPickupItemEvent event) { if (event.getEntity() instanceof Player player && isPending(player)) event.setCancelled(true); }
+    @EventHandler public void onInventoryClick(InventoryClickEvent event) { if (event.getWhoClicked() instanceof Player player && isPending(player)) event.setCancelled(true); }
+    @EventHandler public void onInventoryDrag(InventoryDragEvent event) { if (event.getWhoClicked() instanceof Player player && isPending(player)) event.setCancelled(true); }
+    @EventHandler public void onSwap(PlayerSwapHandItemsEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @EventHandler public void onCommand(PlayerCommandPreprocessEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @SuppressWarnings("deprecation") @EventHandler public void onChat(AsyncPlayerChatEvent event) { if (isPending(event.getPlayer())) event.setCancelled(true); }
+    @EventHandler public void onDamage(EntityDamageEvent event) { if (event.getEntity() instanceof Player player && isPending(player)) event.setCancelled(true); }
+    @EventHandler public void onFood(FoodLevelChangeEvent event) { if (event.getEntity() instanceof Player player && isPending(player)) event.setCancelled(true); }
 
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         PlayerState state = pending.remove(event.getPlayer().getUniqueId());
-        if (state != null) restore(event.getPlayer(), state);
+        if (state != null) {
+            restore(event.getPlayer(), state);
+        }
         event.setQuitMessage(null);
     }
 
