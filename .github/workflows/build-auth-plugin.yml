@@ -29,6 +29,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: BloodrusherAuthPlugin-paper-1.21.4
-          path: BloodrusherAuthPlugin/target/BloodrusherAuthPlugin-0.2.0.jar
+          path: BloodrusherAuthPlugin/target/BloodrusherAuthPlugin-0.3.0.jar
           if-no-files-found: error
           retention-days: 30
