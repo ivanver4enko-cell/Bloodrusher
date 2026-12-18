@@ -5,6 +5,10 @@ on:
     paths:
       - 'BloodrusherAuthPlugin/**'
       - '.github/workflows/build-auth-plugin.yml'
+  pull_request:
+    paths:
+      - 'BloodrusherAuthPlugin/**'
+      - '.github/workflows/build-auth-plugin.yml'
   workflow_dispatch:
 
 jobs:
