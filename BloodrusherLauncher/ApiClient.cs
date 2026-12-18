@@ -40,30 +40,50 @@ public sealed class ApiClient : IDisposable
         if (body is not null)
             request.Content = JsonContent.Create(body);
 
-        using var response = await _http.SendAsync(request);
-        var text = await response.Content.ReadAsStringAsync();
-        if (!response.IsSuccessStatusCode)
+        HttpResponseMessage response;
+        try
         {
-            string message = response.StatusCode == System.Net.HttpStatusCode.Unauthorized
-                ? "Сессия истекла или логин/пароль неверны."
-                : $"API вернул ошибку {(int)response.StatusCode}.";
-            try
-            {
-                using var document = JsonDocument.Parse(text);
-                if (document.RootElement.TryGetProperty("error", out var error))
-                    message = error.GetString() ?? message;
-            }
-            catch { }
-            throw new InvalidOperationException(message);
+            response = await _http.SendAsync(request);
+        }
+        catch (TaskCanceledException ex)
+        {
+            throw new InvalidOperationException(
+                "Сервер авторизации не ответил за 15 секунд. Проверьте, что Paper запущен и плагин BloodrusherAuth работает.",
+                ex);
+        }
+        catch (HttpRequestException ex)
+        {
+            throw new InvalidOperationException(
+                "Не удалось подключиться к серверу авторизации. Убедитесь, что Paper запущен, плагин BloodrusherAuth 0.3.0 включён, а HTTP-порт 25998 доступен.",
+                ex);
         }
 
-        if (typeof(T) == typeof(JsonElement))
+        using (response)
         {
-            using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(text) ? "{}" : text);
-            return (T)(object)document.RootElement.Clone();
+            var text = await response.Content.ReadAsStringAsync();
+            if (!response.IsSuccessStatusCode)
+            {
+                string message = response.StatusCode == System.Net.HttpStatusCode.Unauthorized
+                    ? "Сессия истекла или логин/пароль неверны."
+                    : $"API вернул ошибку {(int)response.StatusCode}.";
+                try
+                {
+                    using var document = JsonDocument.Parse(text);
+                    if (document.RootElement.TryGetProperty("error", out var error))
+                        message = error.GetString() ?? message;
+                }
+                catch { }
+                throw new InvalidOperationException(message);
+            }
+
+            if (typeof(T) == typeof(JsonElement))
+            {
+                using var document = JsonDocument.Parse(string.IsNullOrWhiteSpace(text) ? "{}" : text);
+                return (T)(object)document.RootElement.Clone();
+            }
+            return JsonSerializer.Deserialize<T>(text, JsonOptions)
+                ?? throw new InvalidOperationException("Сервер вернул пустой ответ.");
         }
-        return JsonSerializer.Deserialize<T>(text, JsonOptions)
-            ?? throw new InvalidOperationException("Сервер вернул пустой ответ.");
     }
 
     public void Dispose() => _http.Dispose();
