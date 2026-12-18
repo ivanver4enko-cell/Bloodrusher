@@ -7,7 +7,7 @@ Bloodrusher is a Minecraft Java 1.21.4 network with a Windows launcher, a Fabric
 - **BloodrusherLauncher** — Windows x64 WPF launcher on .NET 8. Handles Bloodrusher ID registration/login, player profiles, one-time game tickets and Minecraft startup.
 - **BloodrusherInstaller** — standalone Windows setup wizard. Installs the launcher, Minecraft 1.21.4, Fabric and the required client mods.
 - **FabricAuthMod** — client-side Fabric mod. Sends the launcher's one-time ticket to the Paper server over the `bloodrusher:auth` plugin message channel.
-- **BloodrusherAuthPlugin 0.3.0** — Paper 1.21.4 plugin. Hosts the Bloodrusher ID HTTP API, persists accounts and profiles in SQLite, issues one-time tickets and validates them locally when a player joins.
+- **BloodrusherAuthPlugin 0.3.1** — Paper 1.21.4 plugin. Hosts the Bloodrusher ID HTTP API, persists accounts and profiles in SQLite, issues one-time tickets and validates them locally when a player joins.
 
 ## Authentication architecture
 
@@ -50,4 +50,4 @@ The embedded API currently uses plain HTTP. Use test credentials only until the 
 
 ## Legacy API source
 
-The `BloodrusherApi/` folder contains the previous standalone ASP.NET implementation kept for reference. It is not part of the current distribution and should not be deployed alongside BloodrusherAuthPlugin 0.3.0.
+The `BloodrusherApi/` folder contains the previous standalone ASP.NET implementation kept for reference. It is not part of the current distribution and should not be deployed alongside BloodrusherAuthPlugin 0.3.1.
