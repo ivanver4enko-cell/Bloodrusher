@@ -69,11 +69,6 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
         for (Player player : Bukkit.getOnlinePlayers()) {
             PlayerState state = pending.remove(player.getUniqueId());
             if (state != null) restore(player, state);
-            player.getPersistentDataContainer().set(
-                    new NamespacedKey(this, "profile_id"),
-                    PersistentDataType.STRING,
-                    acceptedProfileId);
-        }
         getServer().getMessenger().unregisterIncomingPluginChannel(this, CHANNEL, this);
         getServer().getMessenger().unregisterOutgoingPluginChannel(this, CHANNEL);
     }
@@ -147,6 +142,11 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
                     .build();
             HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
             valid = response.statusCode() == 200 && response.body().contains("\"valid\":true");
+            if (valid) {
+                var idMatcher = PROFILE_ID_PATTERN.matcher(response.body());
+                if (idMatcher.find()) profileId = idMatcher.group(1);
+                else valid = false;
+            }
             if (!valid) error = "Пропуск истёк, уже использован или не принадлежит этому нику.";
         } catch (Exception ex) {
             getLogger().warning("Ticket verification failed: " + ex.getMessage());
@@ -164,6 +164,10 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
 
             PlayerState state = pending.remove(player.getUniqueId());
             if (state != null) restore(player, state);
+            player.getPersistentDataContainer().set(
+                    new NamespacedKey(this, "profile_id"),
+                    PersistentDataType.STRING,
+                    acceptedProfileId);
             for (Player other : Bukkit.getOnlinePlayers()) {
                 if (other.equals(player)) continue;
                 other.showPlayer(this, player);
