@@ -1,33 +1,11 @@
-# Bloodrusher API
+# Legacy standalone Bloodrusher API
 
-ASP.NET Core 8 API with SQLite storage for Bloodrusher accounts, game profiles and one-use login tickets.
+**This project is retained for reference and is not used by the current Bloodrusher distribution.**
 
-Endpoints:
-- POST /api/auth/register
-- POST /api/auth/login
-- POST /api/auth/logout
-- GET /api/profiles
-- POST /api/profiles
-- POST /api/tickets
-- POST /internal/v1/tickets/consume (Paper plugin only)
-- GET /health
+Starting with BloodrusherAuthPlugin 0.3.0, the Bloodrusher ID HTTP API runs directly inside the Paper plugin. The plugin also owns the SQLite account/profile database and validates one-use login tickets locally.
 
-Passwords are stored as PBKDF2-HMAC-SHA256 hashes with per-account salts. Access tokens and game tickets are stored only as SHA-256 hashes. A game ticket is short-lived, bound to one profile and nickname, and consumed once.
+For current deployment instructions, use the BloodrusherAuthPlugin README:
 
-## Docker deployment
+https://github.com/ivanver4enko-cell/Bloodrusher/blob/main/BloodrusherAuthPlugin/README.md
 
-Generate a private key of at least 32 characters and use exactly the same value in the API environment and Paper plugin config:
-
-```bash
-openssl rand -hex 32
-docker build -t bloodrusher-api .
-docker run -d --name bloodrusher-api --restart unless-stopped \
-  -p 25998:25998 \
-  -e Bloodrusher__ServerKey="YOUR_RANDOM_64_HEX_CHARACTER_KEY" \
-  -v bloodrusher-data:/app/data \
-  bloodrusher-api
-```
-
-Open TCP port 25998 in the host firewall. SQLite is stored in the mounted data volume.
-
-**Security:** this HTTP listener is for initial isolated testing only. Do not send real passwords over public HTTP. Before public registration, put the API behind an HTTPS reverse proxy with a valid certificate and change the launcher API URL to HTTPS. The server-to-server shared key must never be embedded in the launcher or Fabric mod.
+Do not deploy this standalone API alongside BloodrusherAuthPlugin 0.3.0. Running both services against different SQLite databases would split account and profile state.
