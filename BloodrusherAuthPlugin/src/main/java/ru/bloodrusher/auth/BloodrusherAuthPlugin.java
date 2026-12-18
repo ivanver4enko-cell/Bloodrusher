@@ -137,9 +137,14 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
             return;
         }
 
-        String payload = new String(message, java.nio.charset.StandardCharsets.UTF_8);
+        String payload = decodePluginMessage(message).strip();
         var matcher = TOKEN_PATTERN.matcher(payload);
-        if (!matcher.matches() || !NICK_PATTERN.matcher(player.getName()).matches()) {
+        boolean validNickname = NICK_PATTERN.matcher(player.getName()).matches();
+        if (!matcher.matches() || !validNickname) {
+            String prefix = message.length == 0 ? "empty" : String.format("0x%02X", message[0] & 0xFF);
+            getLogger().warning("Rejected launcher auth payload: nicknameValid=" + validNickname
+                    + ", payloadBytes=" + message.length + ", firstByte=" + prefix
+                    + ", decodedPrefix=" + (payload.length() >= 4 ? payload.substring(0, 4) : payload));
             deny(player, "Некорректный пропуск Bloodrusher.");
             return;
         }
@@ -149,6 +154,47 @@ public final class BloodrusherAuthPlugin extends JavaPlugin implements Listener,
         String ticket = matcher.group(1);
         Bukkit.getScheduler().runTaskAsynchronously(this,
                 () -> verifyTicket(playerId, nickname, ticket));
+    }
+
+    /**
+     * Fabric PacketCodecs.STRING serializes a Minecraft VarInt byte length
+     * before the UTF-8 string. Bukkit's plugin-message callback exposes the
+     * custom-payload body as bytes, so accept both that wire representation
+     * and a raw UTF-8 payload for compatibility with older clients.
+     */
+    private static String decodePluginMessage(byte[] message) {
+        String raw = new String(message, java.nio.charset.StandardCharsets.UTF_8);
+        if (raw.startsWith("BR1:")) {
+            return raw;
+        }
+
+        // Minecraft string encoding: VarInt byte length followed by UTF-8 bytes.
+        int cursor = 0;
+        int length = 0;
+        int shift = 0;
+        boolean terminated = false;
+        while (cursor < message.length && shift <= 21) {
+            int value = message[cursor++] & 0xFF;
+            length |= (value & 0x7F) << shift;
+            if ((value & 0x80) == 0) {
+                terminated = true;
+                break;
+            }
+            shift += 7;
+        }
+        if (terminated && length >= 0 && length == message.length - cursor) {
+            return new String(message, cursor, length, java.nio.charset.StandardCharsets.UTF_8);
+        }
+
+        // Compatibility with a two-byte, big-endian length prefix.
+        if (message.length >= 2) {
+            int legacyLength = ((message[0] & 0xFF) << 8) | (message[1] & 0xFF);
+            if (legacyLength == message.length - 2) {
+                return new String(message, 2, legacyLength, java.nio.charset.StandardCharsets.UTF_8);
+            }
+        }
+
+        return raw;
     }
 
     private void verifyTicket(UUID playerId, String nickname, String ticket) {
