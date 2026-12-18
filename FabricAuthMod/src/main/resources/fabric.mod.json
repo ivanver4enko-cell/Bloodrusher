@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "bloodrusherauth",
+  "version": "${version}",
+  "name": "Bloodrusher Auth",
+  "description": "Sends one-time Bloodrusher profile tickets to the game server.",
+  "authors": ["Bloodrusher"],
+  "environment": "client",
+  "entrypoints": { "client": ["ru.bloodrusher.auth.BloodrusherAuthClient"] },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

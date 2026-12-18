@@ -1,17 +1,9 @@
-# Seconds allowed for the client mod to send its authentication token after joining.
-auth-timeout-seconds: 8
+# API address reachable from the Paper server.
+api-base-url: "http://5.231.75.24:25998"
 
-# Default lifetime for an issued one-time token.
-token-ttl-seconds: 120
+# Paste the same private key configured in BloodrusherApi as Bloodrusher__ServerKey.
+# Never share it or commit a real key to a public repository.
+server-key: "REPLACE_WITH_RANDOM_64_HEX_CHARACTER_KEY"
 
-# Maximum lifetime accepted by /brauth issue.
-max-token-ttl-seconds: 600
-
-# Keep false on public servers. Operators must authenticate like everyone else.
-allow-operators-to-bypass: false
-
-messages:
-  waiting: "&eПроверка Bloodrusher Launcher..."
-  success: "&aАвторизация Bloodrusher пройдена. Добро пожаловать!"
-  invalid-token: "&cНе удалось подтвердить вход через Bloodrusher Launcher."
-  timeout: "&cДля входа на сервер запустите игру через Bloodrusher Launcher."
+# Maximum time to validate a ticket after a player joins.
+auth-timeout-seconds: 15

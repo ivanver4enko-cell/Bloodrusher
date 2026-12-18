@@ -1,19 +1,6 @@
 name: BloodrusherAuth
-version: 0.1.0
+version: 0.2.0
 main: ru.bloodrusher.auth.BloodrusherAuthPlugin
 api-version: '1.21'
 author: Bloodrusher
-description: Requires a valid one-time Bloodrusher Launcher token to join.
-
-commands:
-  brauth:
-    description: Bloodrusher authentication administration
-    usage: /brauth <issue|revoke|reload|status>
-    permission: bloodrusherauth.admin
-    aliases:
-      - bloodrusherauth
-
-permissions:
-  bloodrusherauth.admin:
-    description: Allows administration of Bloodrusher authentication tokens
-    default: op
+description: Bloodrusher launcher account and ticket authentication.
