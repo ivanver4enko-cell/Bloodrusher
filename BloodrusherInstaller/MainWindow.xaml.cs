@@ -3,6 +3,7 @@ using System.IO;
 using System.Reflection;
 using System.Text.Json;
 using System.Windows;
+using Microsoft.Win32;
 using CmlLib.Core;
 using CmlLib.Core.ModLoaders.FabricMC;
 
@@ -11,7 +12,6 @@ namespace BloodrusherInstaller;
 public partial class MainWindow : Window
 {
     private const string MinecraftVersion = "1.21.4";
-    private const string FabricApiUrl = "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.119.2+1.21.4/fabric-api-0.119.2+1.21.4.jar";
     private string? _installedLauncherPath;
     private bool _busy;
 
@@ -41,12 +41,13 @@ public partial class MainWindow : Window
     private async void InstallButton_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
-        var installRoot = Path.GetFullPath(InstallPathBox.Text.Trim());
-        if (string.IsNullOrWhiteSpace(installRoot))
+        var selectedPath = InstallPathBox.Text.Trim();
+        if (string.IsNullOrWhiteSpace(selectedPath))
         {
             WelcomeError.Text = "Укажите папку установки.";
             return;
         }
+        var installRoot = Path.GetFullPath(selectedPath);
 
         _busy = true;
         InstallButton.IsEnabled = false;
