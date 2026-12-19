@@ -170,6 +170,13 @@ public partial class MainWindow : Window
         ShopMessage.Text = "Каталог отображает разделы из макета. Серверный каталог и оплата пока не подключены.";
     }
 
+    private void ProfilesCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ProfilesCombo.SelectedItem is PlayerProfile selected && ProfilePageCombo is not null &&
+            ProfilePageCombo.ItemsSource is not null)
+            ProfilePageCombo.SelectedItem = selected;
+    }
+
     private void ProfilePageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (ProfilePageCombo.SelectedItem is PlayerProfile selected && ProfilesCombo is not null)
@@ -603,17 +610,21 @@ public partial class MainWindow : Window
         GameProgress.Value = 0;
         try
         {
-            var gamePath = Path.Combine(_root, "game");
+            var gamePath = Path.GetFullPath(_gamePath);
+            Directory.CreateDirectory(gamePath);
             var markerPath = Path.Combine(_root, "bloodrusher-install.json");
             if (!File.Exists(markerPath))
                 throw new InvalidOperationException("Не найден файл установки. Запустите BloodrusherSetup ещё раз.");
 
             var marker = JsonSerializer.Deserialize<InstallMarker>(await File.ReadAllTextAsync(markerPath))
                          ?? throw new InvalidOperationException("Повреждён файл установки Bloodrusher.");
+            if (!string.Equals(marker.MinecraftVersion, MinecraftVersion, StringComparison.Ordinal))
+                throw new InvalidOperationException($"Установщик подготовил Minecraft {marker.MinecraftVersion}, а лаунчер ожидает {MinecraftVersion}. Переустановите клиент.");
             if (string.IsNullOrWhiteSpace(marker.FabricVersionName))
                 throw new InvalidOperationException("Не найдена установленная версия Fabric.");
 
             await EnsureClientModsAsync(gamePath);
+            GameStatus.Text = "Подготавливаем клиент в: " + gamePath;
             var launcher = new MinecraftLauncher(new MinecraftPath(gamePath));
             launcher.FileProgressChanged += (_, args) => Dispatcher.BeginInvoke(() =>
             {
