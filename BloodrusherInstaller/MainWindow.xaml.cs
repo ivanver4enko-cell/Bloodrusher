@@ -34,7 +34,7 @@ public partial class MainWindow : Window
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
     {
         SetStage(1);
-        if (ReviewTermsCheck.IsChecked != true) { WelcomeError.Text = "Для продолжения примите пользовательское соглашение."; return; }
+        if (TermsCheck.IsChecked != true) { WelcomeError.Text = "Для продолжения примите пользовательское соглашение."; return; }
         try
         {
             if (string.IsNullOrWhiteSpace(InstallPathBox.Text))
@@ -53,7 +53,6 @@ public partial class MainWindow : Window
             ReviewPathText.Text = fullPath;
             DiskSpaceText.Text = GetDiskSpaceStatus(fullPath);
             WelcomeError.Text = "";
-            ReviewTermsCheck.IsChecked = true;
             SetupPanel.Visibility = Visibility.Collapsed;
             WelcomePanel.Visibility = Visibility.Collapsed;
             InstallButton_Click(sender, e);
@@ -169,8 +168,6 @@ public partial class MainWindow : Window
             SetConfigureProgress("Распаковка файлов лаунчера...", 20);
             await ExtractResourceAsync("BloodrusherInstaller.BloodrusherLauncher.exe", _installedLauncherPath);
             ExtractStatus.Text = "Готово"; ExtractStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
-            var modPath = Path.Combine(resources, "BloodrusherAuthClient-0.2.0.jar");
-            var fabricApiPath = Path.Combine(resources, "fabric-api-0.119.2+1.21.4.jar");
             await ExtractResourceAsync("BloodrusherInstaller.BloodrusherAuthClient.jar", modPath);
             await ExtractResourceAsync("BloodrusherInstaller.FabricApi.jar", fabricApiPath);
             ModsStatus.Text = "Готово"; ModsStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
@@ -188,10 +185,19 @@ public partial class MainWindow : Window
                 installMarkerPath,
                 JsonSerializer.Serialize(marker, new JsonSerializerOptions { WriteIndented = true }));
 
-            if (DesktopShortcutCheck.IsChecked == true) {
-                SetConfigureProgress("Создание ярлыка...", 75);
+            SetConfigureProgress("Создание ярлыка...", 75);
+            try
+            {
                 await CreateDesktopShortcutAsync(_installedLauncherPath, installRoot);
-                ShortcutStatus.Text = "Готово"; ShortcutStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
+                ShortcutStatus.Text = "Готово";
+                ShortcutStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
+            }
+            catch (Exception shortcutException)
+            {
+                // A desktop policy or redirected Desktop folder must not invalidate the game installation.
+                ShortcutStatus.Text = "Не создан";
+                ShortcutStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(255,128,151));
+                ShortcutStatus.ToolTip = shortcutException.Message;
             }
             SetConfigureProgress("Финальная проверка...", 92);
             FinalStatus.Text = "Готово"; FinalStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
@@ -204,8 +210,10 @@ public partial class MainWindow : Window
         {
             ProgressPanel.Visibility = Visibility.Collapsed;
             ConfigurePanel.Visibility = Visibility.Collapsed;
-            SetupPanel.Visibility = Visibility.Visible;
-            SetupError.Text = "Не удалось завершить установку: " + ex.Message;
+            FinishPanel.Visibility = Visibility.Collapsed;
+            WelcomePanel.Visibility = Visibility.Visible;
+            WelcomeError.Text = "Не удалось завершить установку: " + ex.Message;
+            SetStage(1);
         }
         finally
         {
@@ -376,16 +384,35 @@ public partial class MainWindow : Window
 
     private void FinishButton_Click(object sender, RoutedEventArgs e)
     {
-        if (LaunchAfterInstallCheck.IsChecked == true && !string.IsNullOrWhiteSpace(_installedLauncherPath))
+        try
         {
-            Process.Start(new ProcessStartInfo
+            if (LaunchAfterInstallCheck.IsChecked == true)
             {
-                FileName = _installedLauncherPath,
-                WorkingDirectory = Path.GetDirectoryName(_installedLauncherPath)!,
-                UseShellExecute = true
-            });
+                if (string.IsNullOrWhiteSpace(_installedLauncherPath) || !File.Exists(_installedLauncherPath))
+                    throw new FileNotFoundException("Файл BloodrusherLauncher.exe не найден в папке установки.");
+
+                var startInfo = new ProcessStartInfo
+                {
+                    FileName = _installedLauncherPath,
+                    WorkingDirectory = Path.GetDirectoryName(_installedLauncherPath)!,
+                    UseShellExecute = true
+                };
+                var process = Process.Start(startInfo);
+                if (process is null)
+                    throw new InvalidOperationException("Windows не смог запустить Bloodrusher Launcher.");
+            }
+
+            Close();
         }
-        Close();
+        catch (Exception ex)
+        {
+            MessageBox.Show(this,
+                "Не удалось запустить Bloodrusher Launcher.\n\n" + ex.Message +
+                "\n\nОткройте папку установки и проверьте наличие BloodrusherLauncher.exe.",
+                "Ошибка запуска Bloodrusher",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+        }
     }
 
     private sealed class InstallMarker

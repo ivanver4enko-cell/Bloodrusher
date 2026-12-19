@@ -15,8 +15,8 @@
     <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
   </ItemGroup>
   <ItemGroup>
-    <Resource Include="Assets\\bloodrusher-emblem.png" />
-    <Resource Include="Assets\\bloodrusher-world-bg.jpg" />
-    <Resource Include="Assets\\br-nav-icons.png" />
+    <!-- Package every image referenced by MainWindow.xaml (branding, navigation, news and shop cards). -->
+    <Resource Include="Assets\\*.png" />
+    <Resource Include="Assets\\*.jpg" />
   </ItemGroup>
 </Project>
