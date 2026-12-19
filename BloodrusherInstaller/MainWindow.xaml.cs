@@ -42,6 +42,7 @@ public partial class MainWindow : Window
             }
 
             ReviewPathText.Text = fullPath;
+            DiskSpaceText.Text = GetDiskSpaceStatus(fullPath);
             WelcomeError.Text = "";
             WelcomePanel.Visibility = Visibility.Collapsed;
             SetupPanel.Visibility = Visibility.Visible;
@@ -105,6 +106,8 @@ public partial class MainWindow : Window
 
         try
         {
+            // Recheck immediately before writing files: free space may have changed since the review screen.
+            DiskSpaceText.Text = GetDiskSpaceStatus(installRoot);
             Directory.CreateDirectory(installRoot);
             _installedLauncherPath = Path.Combine(installRoot, "BloodrusherLauncher.exe");
             var resources = Directory.CreateDirectory(Path.Combine(installRoot, "resources")).FullName;
@@ -168,6 +171,25 @@ public partial class MainWindow : Window
             ConfirmInstallButton.IsEnabled = true;
             _busy = false;
         }
+    }
+
+    private static string GetDiskSpaceStatus(string installPath)
+    {
+        const long minimumFreeBytes = 4L * 1024 * 1024 * 1024;
+        var root = Path.GetPathRoot(Path.GetFullPath(installPath));
+        if (string.IsNullOrWhiteSpace(root))
+            throw new InvalidOperationException("Не удалось определить диск для установки.");
+
+        var drive = new DriveInfo(root);
+        if (!drive.IsReady)
+            throw new IOException($"Диск {root} недоступен.");
+
+        var freeBytes = drive.AvailableFreeSpace;
+        var freeGiB = freeBytes / 1024d / 1024d / 1024d;
+        if (freeBytes < minimumFreeBytes)
+            throw new IOException($"На диске {root} свободно только {freeGiB:F1} ГБ. Для установки требуется не менее 4 ГБ свободного места.");
+
+        return $"Свободно на диске: {freeGiB:F1} ГБ — достаточно для установки.";
     }
 
     private void SetProgress(string text, double percent)
