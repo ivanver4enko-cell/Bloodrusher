@@ -1,95 +1,80 @@
 <Window x:Class="BloodrusherInstaller.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Установка Bloodrusher" Height="610" Width="820"
-        MinHeight="560" MinWidth="760" WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize" Background="#0E1016" Foreground="#F3F4F7">
+        Title="Установка Bloodrusher" Height="690" Width="960"
+        MinHeight="620" MinWidth="860" WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize" Background="#090B12" Foreground="#F4F0F1">
     <Window.Resources>
         <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#222630"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderBrush" Value="#393E4B"/>
-            <Setter Property="CaretBrush" Value="White"/>
-            <Setter Property="Padding" Value="12,9"/>
-            <Setter Property="Height" Value="42"/>
+            <Setter Property="Background" Value="#171923"/><Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="#493541"/><Setter Property="CaretBrush" Value="White"/>
+            <Setter Property="Padding" Value="14,10"/><Setter Property="Height" Value="46"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style TargetType="Button">
-            <Setter Property="Background" Value="#C51F3A"/>
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="Height" Value="46"/>
+            <Setter Property="Background" Value="#B51D39"/><Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Cursor" Value="Hand"/><Setter Property="Height" Value="48"/>
         </Style>
     </Window.Resources>
-
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="80"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="44"/>
-        </Grid.RowDefinitions>
-        <Border Grid.Row="0" Background="#171A23" Padding="30,15">
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="BLOODRUSHER" FontSize="24" FontWeight="ExtraBold"/>
-                <TextBlock Text="МАСТЕР УСТАНОВКИ" FontSize="9" Foreground="#969BA9" Margin="1,3,0,0"/>
-            </StackPanel>
+        <Grid.RowDefinitions><RowDefinition Height="88"/><RowDefinition Height="*"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+        <Border Grid.RowSpan="3" Background="#090B12"/>
+        <Border Grid.Row="0" Background="#11131D" BorderBrush="#39202B" BorderThickness="0,0,0,1" Padding="40,14">
+            <Grid>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#321521" BorderBrush="#7E263D" BorderThickness="1">
+                        <TextBlock Text="B" FontSize="28" FontWeight="Black" Foreground="#E34A64" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="BLOODRUSHER" FontSize="22" FontWeight="ExtraBold"/>
+                        <TextBlock Text="МАСТЕР УСТАНОВКИ" FontSize="9" Foreground="#A78C96" Margin="1,2,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+                <TextBlock Text="MINECRAFT JAVA  •  1.21.4" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="10" Foreground="#A88D98"/>
+            </Grid>
         </Border>
-
         <Grid Grid.Row="1">
-            <StackPanel x:Name="WelcomePanel" Margin="42,34">
-                <TextBlock Text="Установка Bloodrusher" FontSize="26" FontWeight="Bold"/>
-                <TextBlock Text="Установщик подготовит игру Minecraft Java 1.21.4, Fabric, клиент авторизации и основной лаунчер."
-                           Foreground="#969BA9" FontSize="13" TextWrapping="Wrap" Margin="0,9,0,27"/>
-                <TextBlock Text="ПАПКА УСТАНОВКИ" FontSize="10" FontWeight="Bold" Foreground="#969BA9" Margin="0,0,0,8"/>
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="104"/>
-                    </Grid.ColumnDefinitions>
+            <StackPanel x:Name="WelcomePanel" Margin="58,42">
+                <TextBlock Text="Установка Bloodrusher" FontSize="31" FontWeight="Black"/>
+                <TextBlock Text="Подготовим игровой клиент, Fabric и Bloodrusher Launcher. Это займёт некоторое время — необходимые файлы будут загружены автоматически."
+                           Foreground="#B4A4AD" FontSize="13" TextWrapping="Wrap" Margin="0,10,0,30" MaxWidth="720"/>
+                <TextBlock Text="ПАПКА УСТАНОВКИ" FontSize="10" FontWeight="Bold" Foreground="#C4AAB4" Margin="0,0,0,8"/>
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
                     <TextBox x:Name="InstallPathBox" Grid.Column="0"/>
-                    <Button Grid.Column="1" Content="ОБЗОР" Margin="10,0,0,0"
-                            Background="#343947" Click="BrowseButton_Click"/>
+                    <Button Grid.Column="1" Content="ОБЗОР" Margin="10,0,0,0" Background="#40303A" Click="BrowseButton_Click"/>
                 </Grid>
                 <CheckBox x:Name="DesktopShortcutCheck" Content="Создать ярлык на рабочем столе"
-                          IsChecked="True" Foreground="#D7D9E0" Margin="0,20,0,0"/>
-                <Border Background="#191C25" CornerRadius="10" Padding="16" Margin="0,26,0,0">
+                          IsChecked="True" Foreground="#E0D5DA" Margin="0,20,0,0"/>
+                <Border Background="#171923" BorderBrush="#493541" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,28,0,0">
                     <StackPanel>
-                        <TextBlock Text="В СОСТАВЕ УСТАНОВКИ" FontWeight="Bold" FontSize="10" Foreground="#969BA9"/>
-                        <TextBlock Text="Minecraft Java 1.21.4  •  Fabric Loader" Margin="0,12,0,3" FontWeight="SemiBold"/>
+                        <TextBlock Text="В СОСТАВЕ УСТАНОВКИ" FontWeight="Bold" FontSize="10" Foreground="#D18A9B"/>
+                        <TextBlock Text="Minecraft Java 1.21.4  •  Fabric Loader" Margin="0,13,0,5" FontWeight="SemiBold" FontSize="15"/>
                         <TextBlock Text="Bloodrusher Auth Mod  •  Fabric API  •  Bloodrusher Launcher"
-                                   Foreground="#969BA9" FontSize="12"/>
+                                   Foreground="#B5A6AD" FontSize="12"/>
                     </StackPanel>
                 </Border>
-                <Button x:Name="InstallButton" Content="УСТАНОВИТЬ" Margin="0,25,0,0"
-                        Click="InstallButton_Click"/>
-                <TextBlock x:Name="WelcomeError" Foreground="#F07886" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                <Button x:Name="InstallButton" Content="НАЧАТЬ УСТАНОВКУ" Margin="0,27,0,0" Height="54" Click="InstallButton_Click"/>
+                <TextBlock x:Name="WelcomeError" Foreground="#FF879B" TextWrapping="Wrap" Margin="0,10,0,0"/>
             </StackPanel>
-
-            <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="42,50">
-                <TextBlock Text="Подготавливаем Bloodrusher" FontSize="26" FontWeight="Bold"/>
-                <TextBlock x:Name="ProgressStatus" Text="Подготовка папки установки..."
-                           Foreground="#969BA9" Margin="0,12,0,20"/>
-                <ProgressBar x:Name="ProgressBar" Height="7" Minimum="0" Maximum="100"
-                             Value="0" Background="#2A2E3A" Foreground="#C51F3A"/>
-                <TextBlock Text="Будут загружены игровые файлы, библиотеки, ресурсы и необходимые компоненты Fabric."
-                           Foreground="#858A99" TextWrapping="Wrap" Margin="0,20,0,0"/>
+            <StackPanel x:Name="ProgressPanel" Visibility="Collapsed" Margin="58,62">
+                <TextBlock Text="Подготавливаем Bloodrusher" FontSize="30" FontWeight="Black"/>
+                <TextBlock x:Name="ProgressStatus" Text="Подготовка папки установки..." Foreground="#B4A4AD" Margin="0,14,0,22"/>
+                <ProgressBar x:Name="ProgressBar" Height="8" Minimum="0" Maximum="100" Value="0" Background="#29212A" Foreground="#C52A48"/>
+                <TextBlock Text="Загружаем игровые файлы, библиотеки, ресурсы и компоненты Fabric. Не закрывайте установщик."
+                           Foreground="#9F8D96" TextWrapping="Wrap" Margin="0,22,0,0"/>
             </StackPanel>
-
-            <StackPanel x:Name="FinishPanel" Visibility="Collapsed" Margin="42,62">
-                <TextBlock Text="Установка завершена" FontSize="28" FontWeight="Bold"/>
-                <TextBlock Text="Bloodrusher готов к запуску. Основной лаунчер уже установлен, игровые файлы подготовлены."
-                           Foreground="#969BA9" TextWrapping="Wrap" Margin="0,12,0,28"/>
+            <StackPanel x:Name="FinishPanel" Visibility="Collapsed" Margin="58,70">
+                <TextBlock Text="Установка завершена" FontSize="32" FontWeight="Black"/>
+                <TextBlock Text="Bloodrusher готов к запуску. Игровой клиент и компоненты авторизации установлены."
+                           Foreground="#B4A4AD" TextWrapping="Wrap" Margin="0,14,0,30"/>
                 <CheckBox x:Name="LaunchAfterInstallCheck" Content="Запустить Bloodrusher Launcher"
-                          IsChecked="True" FontSize="14" Foreground="#E5E6EB"/>
-                <Button Content="ЗАВЕРШИТЬ" Margin="0,35,0,0" Click="FinishButton_Click"/>
+                          IsChecked="True" FontSize="14" Foreground="#E5DCE0"/>
+                <Button Content="ЗАВЕРШИТЬ" Margin="0,36,0,0" Height="54" Click="FinishButton_Click"/>
             </StackPanel>
         </Grid>
-
-        <Border Grid.Row="2" Background="#171A23" Padding="15,10">
-            <TextBlock Text="BLOODRUSHER NETWORK  •  MINECRAFT JAVA EDITION"
-                       FontSize="9" Foreground="#777D8C" HorizontalAlignment="Center"/>
+        <Border Grid.Row="2" Background="#11131D" BorderBrush="#39202B" BorderThickness="0,1,0,0" Padding="15,10">
+            <TextBlock Text="BLOODRUSHER NETWORK  •  MINECRAFT JAVA EDITION" FontSize="9" Foreground="#927D87" HorizontalAlignment="Center"/>
         </Border>
     </Grid>
 </Window>
