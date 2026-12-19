@@ -83,7 +83,7 @@ public partial class MainWindow : Window
                 settings = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(SettingsFilePath)) ?? new LauncherSettings();
         }
         catch { }
-        _gamePath = string.IsNullOrWhiteSpace(settings.GamePath) ? _gamePath : settings.GamePath;
+        _gamePath = string.IsNullOrWhiteSpace(settings.GamePath) ? Path.Combine(_root, "game") : settings.GamePath;
         _theme = settings.Theme is "crimson" or "dark" or "light" ? settings.Theme : "crimson";
         _language = "ru";
         _maximumRamMb = Math.Clamp(settings.MaximumRamMb, 1024, (int)RamSlider.Maximum);
@@ -95,7 +95,7 @@ public partial class MainWindow : Window
             _maximumRamMb = (int)selected.Tag;
             RamSlider.Value = _maximumRamMb;
         }
-        GameFolderLabel.Text = _gamePath;
+        GameFolderPathBox.Text = _gamePath;
         GameFolderPathBox.Text = _gamePath;
         LanguageCombo.SelectedIndex = 0;
         ApplyTheme(_theme);
@@ -372,7 +372,7 @@ public partial class MainWindow : Window
         if (Directory.Exists(_gamePath)) dialog.InitialDirectory = _gamePath;
         if (dialog.ShowDialog(this) != true) return;
         _gamePath = dialog.FolderName;
-        GameFolderLabel.Text = _gamePath;
+        GameFolderPathBox.Text = _gamePath;
         GameFolderPathBox.Text = _gamePath;
         SettingsMessage.Text = "Путь изменён. Нажмите «Сохранить настройки».";
     }
@@ -380,7 +380,7 @@ public partial class MainWindow : Window
     private void ResetGameFolderButton_Click(object sender, RoutedEventArgs e)
     {
         _gamePath = Path.Combine(_root, "game");
-        GameFolderLabel.Text = _gamePath;
+        GameFolderPathBox.Text = _gamePath;
         GameFolderPathBox.Text = _gamePath;
         SettingsMessage.Text = "Установлен путь по умолчанию. Сохраните настройки.";
     }
@@ -461,7 +461,7 @@ public partial class MainWindow : Window
         RamCombo.SelectedItem = item;
         _maximumRamMb = (int)item.Tag;
         RamSlider.Value = _maximumRamMb;
-        GameFolderLabel.Text = _gamePath;
+        GameFolderPathBox.Text = _gamePath;
         GameFolderPathBox.Text = _gamePath;
         LanguageCombo.SelectedIndex = 0;
         ApplyTheme(_theme);
