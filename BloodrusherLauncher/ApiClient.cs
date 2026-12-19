@@ -54,7 +54,7 @@ public sealed class ApiClient : IDisposable
         catch (HttpRequestException ex)
         {
             throw new InvalidOperationException(
-                "Не удалось подключиться к серверу авторизации. Убедитесь, что Paper запущен, плагин BloodrusherAuth 0.3.0 включён, а HTTP-порт 25998 доступен.",
+                "Не удалось подключиться к серверу авторизации. Убедитесь, что Paper запущен, плагин BloodrusherAuth 0.3.1 включён, а HTTP-порт 25998 доступен.",
                 ex);
         }
 
