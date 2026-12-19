@@ -106,12 +106,29 @@ public partial class MainWindow : Window
 
         try
         {
+            // Verify every embedded payload before touching an existing installation.
+            var assembly = Assembly.GetExecutingAssembly();
+            foreach (var resourceName in new[]
+                     {
+                         "BloodrusherInstaller.BloodrusherLauncher.exe",
+                         "BloodrusherInstaller.BloodrusherAuthClient.jar",
+                         "BloodrusherInstaller.FabricApi.jar"
+                     })
+            {
+                if (assembly.GetManifestResourceInfo(resourceName) is null)
+                    throw new FileNotFoundException("В установщике отсутствует обязательный компонент: " + resourceName);
+            }
+
             // Recheck immediately before writing files: free space may have changed since the review screen.
             DiskSpaceText.Text = GetDiskSpaceStatus(installRoot);
             Directory.CreateDirectory(installRoot);
             _installedLauncherPath = Path.Combine(installRoot, "BloodrusherLauncher.exe");
             var resources = Directory.CreateDirectory(Path.Combine(installRoot, "resources")).FullName;
             var gameRoot = Path.Combine(installRoot, "game");
+            var installMarkerPath = Path.Combine(installRoot, "bloodrusher-install.json");
+            // Do not leave an old "installed" marker behind if an upgrade is interrupted.
+            if (File.Exists(installMarkerPath))
+                File.Delete(installMarkerPath);
 
             SetProgress("Устанавливаем основной лаунчер...", 2);
             await ExtractResourceAsync("BloodrusherInstaller.BloodrusherLauncher.exe", _installedLauncherPath);
@@ -141,16 +158,16 @@ public partial class MainWindow : Window
 
             SetProgress("Устанавливаем клиент авторизации...", 97);
             var mods = Directory.CreateDirectory(Path.Combine(gameRoot, "mods")).FullName;
-            File.Copy(modPath, Path.Combine(mods, Path.GetFileName(modPath)), true);
-            File.Copy(fabricApiPath, Path.Combine(mods, Path.GetFileName(fabricApiPath)), true);
+            await CopyFileAtomicallyAsync(modPath, Path.Combine(mods, Path.GetFileName(modPath)));
+            await CopyFileAtomicallyAsync(fabricApiPath, Path.Combine(mods, Path.GetFileName(fabricApiPath)));
 
             var marker = new InstallMarker
             {
                 MinecraftVersion = MinecraftVersion,
                 FabricVersionName = fabricVersionName
             };
-            await File.WriteAllTextAsync(
-                Path.Combine(installRoot, "bloodrusher-install.json"),
+            await WriteTextAtomicallyAsync(
+                installMarkerPath,
                 JsonSerializer.Serialize(marker, new JsonSerializerOptions { WriteIndented = true }));
 
             if (DesktopShortcutCheck.IsChecked == true)
@@ -202,8 +219,59 @@ public partial class MainWindow : Window
     {
         await using var source = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName)
             ?? throw new FileNotFoundException("В установщике отсутствует ресурс: " + resourceName);
-        await using var destination = File.Create(outputPath);
-        await source.CopyToAsync(destination);
+        var temporaryPath = outputPath + ".bloodrusher-tmp";
+        try
+        {
+            await using (var destination = new FileStream(
+                temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None,
+                81920, useAsync: true))
+            {
+                await source.CopyToAsync(destination);
+                await destination.FlushAsync();
+            }
+            File.Move(temporaryPath, outputPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
+    private static async Task CopyFileAtomicallyAsync(string sourcePath, string destinationPath)
+    {
+        var temporaryPath = destinationPath + ".bloodrusher-tmp";
+        try
+        {
+            await using (var source = File.OpenRead(sourcePath))
+            await using (var destination = new FileStream(
+                temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+            {
+                await source.CopyToAsync(destination);
+                await destination.FlushAsync();
+            }
+            File.Move(temporaryPath, destinationPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
+    }
+
+    private static async Task WriteTextAtomicallyAsync(string destinationPath, string content)
+    {
+        var temporaryPath = destinationPath + ".bloodrusher-tmp";
+        try
+        {
+            await File.WriteAllTextAsync(temporaryPath, content);
+            File.Move(temporaryPath, destinationPath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
     }
 
     private static async Task CreateDesktopShortcutAsync(string targetPath, string workingDirectory)
