@@ -126,10 +126,6 @@ public partial class MainWindow : Window
             var resources = Directory.CreateDirectory(Path.Combine(installRoot, "resources")).FullName;
             var gameRoot = Path.Combine(installRoot, "game");
             var installMarkerPath = Path.Combine(installRoot, "bloodrusher-install.json");
-            // Do not leave an old "installed" marker behind if an upgrade is interrupted.
-            if (File.Exists(installMarkerPath))
-                File.Delete(installMarkerPath);
-
             SetProgress("Устанавливаем основной лаунчер...", 2);
             await ExtractResourceAsync("BloodrusherInstaller.BloodrusherLauncher.exe", _installedLauncherPath);
             var modPath = Path.Combine(resources, "BloodrusherAuthClient-0.2.0.jar");

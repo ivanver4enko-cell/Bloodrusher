@@ -1,4 +1,5 @@
 using System.IO;
+using System.Buffers.Binary;
 using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Runtime.InteropServices;
@@ -265,16 +266,36 @@ public partial class MainWindow : Window
 
             using (var stream = File.OpenRead(dialog.FileName))
             {
+                Span<byte> header = stackalloc byte[24];
+                if (stream.Read(header) != header.Length ||
+                    !header[..8].SequenceEqual(new byte[] { 137, 80, 78, 71, 13, 10, 26, 10 }) ||
+                    !header.Slice(12, 4).SequenceEqual("IHDR"u8))
+                    throw new InvalidDataException("Файл не является корректным PNG.");
+
+                var width = BinaryPrimitives.ReadUInt32BigEndian(header.Slice(16, 4));
+                var height = BinaryPrimitives.ReadUInt32BigEndian(header.Slice(20, 4));
+                if (width != 64 || height is not (32 or 64))
+                    throw new InvalidDataException("Скин Minecraft должен иметь размер 64×64 или 64×32 пикселя.");
+
+                stream.Position = 0;
                 var decoder = BitmapDecoder.Create(
                     stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
-                var frame = decoder.Frames.FirstOrDefault()
-                    ?? throw new InvalidDataException("Файл не содержит изображения.");
-                if (frame.PixelWidth != 64 || frame.PixelHeight is not (32 or 64))
-                    throw new InvalidDataException("Скин Minecraft должен иметь размер 64×64 или 64×32 пикселя.");
+                if (decoder.Frames.Count == 0)
+                    throw new InvalidDataException("PNG не содержит изображения.");
             }
 
             var destination = Path.Combine(GetSkinsDirectory(), profile.Id.ToString("N") + ".png");
-            File.Copy(dialog.FileName, destination, true);
+            var temporaryPath = destination + ".tmp";
+            try
+            {
+                File.Copy(dialog.FileName, temporaryPath, true);
+                File.Move(temporaryPath, destination, true);
+            }
+            finally
+            {
+                if (File.Exists(temporaryPath))
+                    File.Delete(temporaryPath);
+            }
             ProfilePageMessage.Text = "Скин проверен и сохранён локально. На сервер он не загружен.";
         }
         catch (Exception ex)
