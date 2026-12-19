@@ -2,6 +2,14 @@ name: Build Bloodrusher Distribution
 
 on:
   push:
+    branches: [ main, feature/launcher-visual-redesign ]
+    paths:
+      - 'BloodrusherLauncher/**'
+      - 'BloodrusherInstaller/**'
+      - 'BloodrusherAuthPlugin/**'
+      - 'FabricAuthMod/**'
+      - '.github/workflows/build-distribution.yml'
+  pull_request:
     branches: [ main ]
     paths:
       - 'BloodrusherLauncher/**'
@@ -79,7 +87,6 @@ jobs:
             installer.binlog
           if-no-files-found: ignore
           retention-days: 7
-
       - name: Upload Bloodrusher setup and server components
         uses: actions/upload-artifact@v4
         with:
