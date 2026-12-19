@@ -18,6 +18,11 @@
             <GradientStop Color="#E44A64" Offset="0"/>
             <GradientStop Color="#8E142F" Offset="1"/>
         </LinearGradientBrush>
+        <BitmapImage x:Key="BrNavAtlas" UriSource="/BloodrusherLauncher;component/Assets/br-nav-icons.png"/>
+        <CroppedBitmap x:Key="NewsSeasonIcon" Source="{StaticResource BrNavAtlas}" SourceRect="0,0,48,48"/>
+        <CroppedBitmap x:Key="NewsUpdateIcon" Source="{StaticResource BrNavAtlas}" SourceRect="48,0,48,48"/>
+        <CroppedBitmap x:Key="NewsEventIcon" Source="{StaticResource BrNavAtlas}" SourceRect="96,0,48,48"/>
+        <CroppedBitmap x:Key="ShopKitIcon" Source="{StaticResource BrNavAtlas}" SourceRect="144,0,48,48"/>
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="#11131C"/>
             <Setter Property="Foreground" Value="#FFF6F8"/>
@@ -241,10 +246,37 @@
                                 </Border>
                             </Grid>
                             <Grid Margin="0,17,0,8"><TextBlock Text="&#xE8A5;  Новости проекта" FontFamily="Segoe MDL2 Assets" Foreground="#FFF4F7" FontSize="19" FontWeight="ExtraBold" VerticalAlignment="Center"/><TextBlock Text="BLOODRUSHER NETWORK" Foreground="#A78C99" FontSize="9" HorizontalAlignment="Right" VerticalAlignment="Center"/></Grid>
-                            <UniformGrid Columns="3" Margin="0,0,0,14">
-                                <Border Background="#251723" BorderBrush="#81304B" BorderThickness="1" CornerRadius="13" Padding="16" Margin="0,0,7,0" MinHeight="138"><Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="92" Height="92" Opacity=".10" HorizontalAlignment="Right" VerticalAlignment="Top"/><StackPanel VerticalAlignment="Bottom"><TextBlock Text="СЕЗОН" Foreground="#FF728B" FontSize="9" FontWeight="Bold"/><TextBlock Text="Новый сезон Battle Royale" Foreground="#FFF2F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,5,0,2"/><TextBlock Text="Багровый рассвет уже близко" Foreground="#C4AEB9" FontSize="10"/></StackPanel></Grid></Border>
-                                <Border Background="#1E1A2B" BorderBrush="#59406F" BorderThickness="1" CornerRadius="13" Padding="16" Margin="4,0,4,0" MinHeight="138"><Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="92" Height="92" Opacity=".08" HorizontalAlignment="Right" VerticalAlignment="Top"/><StackPanel VerticalAlignment="Bottom"><TextBlock Text="ОБНОВЛЕНИЕ" Foreground="#D7A5FF" FontSize="9" FontWeight="Bold"/><TextBlock Text="Генетика растений" Foreground="#FFF2F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,5,0,2"/><TextBlock Text="Новая система селекции" Foreground="#C4AEB9" FontSize="10"/></StackPanel></Grid></Border>
-                                <Border Background="#252019" BorderBrush="#79543C" BorderThickness="1" CornerRadius="13" Padding="16" Margin="7,0,0,0" MinHeight="138"><Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="92" Height="92" Opacity=".09" HorizontalAlignment="Right" VerticalAlignment="Top"/><StackPanel VerticalAlignment="Bottom"><TextBlock Text="СОБЫТИЕ" Foreground="#F5B77B" FontSize="9" FontWeight="Bold"/><TextBlock Text="Осенний фестиваль" Foreground="#FFF2F5" FontSize="14" FontWeight="Bold" TextWrapping="Wrap" Margin="0,5,0,2"/><TextBlock Text="Награды и новые задания" Foreground="#C4AEB9" FontSize="10"/></StackPanel></Grid></Border>
+                            <UniformGrid Columns="3" Margin="0,0,0,16">
+                                <Border Background="#20141D" BorderBrush="#81304B" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,7,0" MinHeight="154">
+                                    <Grid>
+                                        <Image Source="{StaticResource NewsSeasonIcon}" Width="78" Height="78" Opacity=".24" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,2,0"/>
+                                        <StackPanel VerticalAlignment="Bottom">
+                                            <TextBlock Text="СЕЗОН  /  BATTLE ROYALE" Foreground="#FF728B" FontSize="9" FontWeight="Bold"/>
+                                            <TextBlock Text="Багровый рассвет" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
+                                            <TextBlock Text="Новый сезон и обновлённые режимы" Foreground="#C4AEB9" FontSize="10" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Background="#191725" BorderBrush="#59406F" BorderThickness="1" CornerRadius="14" Padding="16" Margin="4,0,4,0" MinHeight="154">
+                                    <Grid>
+                                        <Image Source="{StaticResource NewsUpdateIcon}" Width="78" Height="78" Opacity=".24" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,2,0"/>
+                                        <StackPanel VerticalAlignment="Bottom">
+                                            <TextBlock Text="ОБНОВЛЕНИЕ  /  GAMEPLAY" Foreground="#D7A5FF" FontSize="9" FontWeight="Bold"/>
+                                            <TextBlock Text="Генетика растений" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
+                                            <TextBlock Text="Новая система селекции и развития" Foreground="#C4AEB9" FontSize="10" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                                <Border Background="#211B16" BorderBrush="#79543C" BorderThickness="1" CornerRadius="14" Padding="16" Margin="7,0,0,0" MinHeight="154">
+                                    <Grid>
+                                        <Image Source="{StaticResource NewsEventIcon}" Width="78" Height="78" Opacity=".24" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,0,2,0"/>
+                                        <StackPanel VerticalAlignment="Bottom">
+                                            <TextBlock Text="СОБЫТИЕ  /  REWARDS" Foreground="#F5B77B" FontSize="9" FontWeight="Bold"/>
+                                            <TextBlock Text="Осенний фестиваль" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
+                                            <TextBlock Text="Испытания, награды и задания" Foreground="#C4AEB9" FontSize="10" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
                             </UniformGrid>
                             <Border Background="#15141D" BorderBrush="#49303A" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,0,14">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -400,11 +432,17 @@
             </Grid>
             <Grid x:Name="ShopPage" Grid.Column="1" Margin="28,20,28,16" Visibility="Collapsed">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                <StackPanel>
-                    <TextBlock Text="&#xE719;   BLOODRUSHER NETWORK" FontFamily="Segoe MDL2 Assets" Foreground="#FF5472" FontSize="10" FontWeight="Bold"/>
-                    <TextBlock Text="Магазин" FontSize="32" FontWeight="Black" Margin="0,5,0,0"/>
-                    <TextBlock Text="Привилегии, игровая валюта и наборы." Foreground="#A99AA3" FontSize="12" Margin="0,5,0,16"/>
-                </StackPanel>
+                <Grid Margin="0,0,0,16">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock Text="BLOODRUSHER NETWORK  /  MARKET" Foreground="#FF718A" FontSize="10" FontWeight="Bold" CharacterSpacing="90"/>
+                        <TextBlock Text="Магазин" FontSize="34" FontWeight="Black" Margin="0,5,0,2"/>
+                        <TextBlock Text="Выбирай улучшения, валюту и сезонные награды." Foreground="#B8A7B0" FontSize="12"/>
+                    </StackPanel>
+                    <Border Grid.Column="1" Background="#211923" BorderBrush="#713047" BorderThickness="1" CornerRadius="12" Padding="14,10" VerticalAlignment="Center">
+                        <StackPanel><TextBlock Text="КАТЕГОРИИ" Foreground="#D98A9B" FontSize="8" FontWeight="Bold"/><TextBlock Text="4 направления" Foreground="#F3EDEF" FontSize="12" FontWeight="SemiBold"/></StackPanel>
+                    </Border>
+                </Grid>
                 <WrapPanel Grid.Row="1" Margin="0,0,0,14">
                     <Button Content="ВСЕ РАЗДЕЛЫ" Width="130" Height="38" Margin="0,0,8,0" Background="{StaticResource RedBrush}" Click="ShopAllButton_Click"/>
                     <Button Content="ПРИВИЛЕГИИ" Width="125" Height="38" Margin="0,0,8,0" Background="#40303A" Click="ShopPrivilegesButton_Click"/>
@@ -415,13 +453,34 @@
                 <Grid Grid.Row="2">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                    <Border x:Name="ShopPrivilegeCard" Background="#1B1520" BorderBrush="#793149" BorderThickness="1" CornerRadius="17" Padding="20" Margin="0,0,8,8"><Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="170" Height="170" Opacity=".09" HorizontalAlignment="Right" VerticalAlignment="Center"/><StackPanel Margin="0,0,80,0"><TextBlock Text="&#xE734;   ПРИВИЛЕГИИ" FontFamily="Segoe MDL2 Assets" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/><TextBlock Text="Особые возможности" FontSize="20" FontWeight="Bold" Margin="0,8,0,5"/><TextBlock Text="Уникальные возможности и расширенные права на сервере." Foreground="#B9AAB1" TextWrapping="Wrap"/><WrapPanel Margin="0,14,0,0"><Button Content="ПОДРОБНЕЕ" Height="36" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="36" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel></Grid></Border>
-                    <Border x:Name="ShopCurrencyCard" Grid.Column="1" Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="20" Margin="8,0,0,8"><Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="170" Height="170" Opacity=".09" HorizontalAlignment="Right" VerticalAlignment="Center"/><StackPanel Margin="0,0,80,0"><TextBlock Text="&#xEAFD;   ИГРОВАЯ ВАЛЮТА" FontFamily="Segoe MDL2 Assets" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/><TextBlock Text="Монеты Bloodrusher" FontSize="20" FontWeight="Bold" Margin="0,8,0,5"/><TextBlock Text="Внутриигровая валюта для покупок и улучшений." Foreground="#B9AAB1" TextWrapping="Wrap"/><WrapPanel Margin="0,14,0,0"><Button Content="ПОДРОБНЕЕ" Height="36" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="36" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel></Grid></Border>
-                    <Border x:Name="ShopKitsCard" Grid.Row="1" Background="#171923" BorderBrush="#493B62" BorderThickness="1" CornerRadius="16" Padding="20" Margin="0,8,8,0"><Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="165" Height="165" Opacity=".07" HorizontalAlignment="Right" VerticalAlignment="Center"/><StackPanel Margin="0,0,80,0"><TextBlock Text="&#xE7C1;   НАБОРЫ" FontFamily="Segoe MDL2 Assets" Foreground="#D8A5FF" FontSize="10" FontWeight="Bold"/><TextBlock Text="Стартовые комплекты" FontSize="20" FontWeight="Bold" Margin="0,8,0,5"/><TextBlock Text="Комплекты предметов и бонусов для игры." Foreground="#B9AAB1" TextWrapping="Wrap"/><WrapPanel Margin="0,14,0,0"><Button Content="ПОДРОБНЕЕ" Height="36" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="36" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel></Grid></Border>
-                    <Border x:Name="ShopPassCard" Grid.Row="1" Grid.Column="1" Background="#1C151D" BorderBrush="#75462F" BorderThickness="1" CornerRadius="16" Padding="20" Margin="8,8,0,0"><Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="165" Height="165" Opacity=".08" HorizontalAlignment="Right" VerticalAlignment="Center"/><StackPanel Margin="0,0,80,0"><TextBlock Text="&#xE8D4;   БОЕВОЙ ПРОПУСК" FontFamily="Segoe MDL2 Assets" Foreground="#F6B879" FontSize="10" FontWeight="Bold"/><TextBlock Text="Сезонные награды" FontSize="20" FontWeight="Bold" Margin="0,8,0,5"/><TextBlock Text="Сезонные задания и награды за прогресс." Foreground="#B9AAB1" TextWrapping="Wrap"/><WrapPanel Margin="0,14,0,0"><Button Content="ПОДРОБНЕЕ" Height="36" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="36" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel></Grid></Border>
+                    <Border x:Name="ShopPrivilegeCard" Background="#1B1520" BorderBrush="#793149" BorderThickness="1" CornerRadius="16" Padding="0" Margin="0,0,8,8" ClipToBounds="True">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity=".55"/><Border Background="#8A240D25"/><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="92" Height="92" Opacity=".34" HorizontalAlignment="Right" Margin="0,8,18,0"/><TextBlock Text="01  /  VIP ACCESS" Foreground="#FF9AAC" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Привилегии" FontSize="20" FontWeight="Bold"/><TextBlock Text="Особые возможности и расширенные права на сервере." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button Content="ПОДРОБНЕЕ" Height="34" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="34" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="ShopCurrencyCard" Grid.Column="1" Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="0" Margin="8,0,0,8" ClipToBounds="True">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity=".42"/><Border Background="#7B17253A"/><TextBlock Text="◈" FontSize="72" Foreground="#9EC8FF" Opacity=".65" HorizontalAlignment="Right" Margin="0,-7,22,0"/><TextBlock Text="02  /  CURRENCY" Foreground="#A9CFFF" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Монеты Bloodrusher" FontSize="20" FontWeight="Bold"/><TextBlock Text="Внутриигровая валюта для покупок и улучшений." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button Content="ПОДРОБНЕЕ" Height="34" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="34" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="ShopKitsCard" Grid.Row="1" Background="#171923" BorderBrush="#493B62" BorderThickness="1" CornerRadius="16" Padding="0" Margin="0,8,8,0" ClipToBounds="True">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity=".42"/><Border Background="#80241A35"/><Image Source="{StaticResource ShopKitIcon}" Width="84" Height="84" Opacity=".8" HorizontalAlignment="Right" Margin="0,12,22,0"/><TextBlock Text="03  /  STARTER KITS" Foreground="#D8A5FF" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Стартовые комплекты" FontSize="20" FontWeight="Bold"/><TextBlock Text="Комплекты предметов и бонусов для игры." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button Content="ПОДРОБНЕЕ" Height="34" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="34" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel>
+                        </Grid>
+                    </Border>
+                    <Border x:Name="ShopPassCard" Grid.Row="1" Grid.Column="1" Background="#1C151D" BorderBrush="#75462F" BorderThickness="1" CornerRadius="16" Padding="0" Margin="8,8,0,0" ClipToBounds="True">
+                        <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                            <Grid><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity=".38"/><Border Background="#80503218"/><TextBlock Text="★" FontSize="70" Foreground="#F6B879" Opacity=".72" HorizontalAlignment="Right" Margin="0,-6,25,0"/><TextBlock Text="04  /  SEASON PASS" Foreground="#F6B879" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Сезонные награды" FontSize="20" FontWeight="Bold"/><TextBlock Text="Сезонные задания и награды за прогресс." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button Content="ПОДРОБНЕЕ" Height="34" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="34" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel>
+                        </Grid>
+                    </Border>
                     <TextBlock x:Name="ShopMessage" Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Foreground="#E6A0A9" FontSize="10" TextWrapping="Wrap" Margin="12,0,12,8" IsHitTestVisible="False"/>
                 </Grid>
             </Grid>
+
         </Grid>
         <Border Grid.Row="2" Background="#F20D0F18" BorderBrush="#63253C" BorderThickness="0,1,0,0" Padding="16,7">
             <Grid><TextBlock Text="BLOODRUSHER NETWORK  •  MINECRAFT JAVA EDITION" FontSize="8" Foreground="#9C7D89" HorizontalAlignment="Left"/>
