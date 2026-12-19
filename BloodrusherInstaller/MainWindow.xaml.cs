@@ -24,6 +24,26 @@ public partial class MainWindow : Window
             "Programs", "Bloodrusher");
     }
 
+    private void ContinueButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(InstallPathBox.Text))
+        {
+            WelcomeError.Text = "Укажите папку установки.";
+            return;
+        }
+        ReviewPathText.Text = Path.GetFullPath(InstallPathBox.Text.Trim());
+        WelcomePanel.Visibility = Visibility.Collapsed;
+        SetupPanel.Visibility = Visibility.Visible;
+        SetupError.Text = "";
+    }
+
+    private void BackButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        SetupPanel.Visibility = Visibility.Collapsed;
+        WelcomePanel.Visibility = Visibility.Visible;
+    }
+
     private void BrowseButton_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
