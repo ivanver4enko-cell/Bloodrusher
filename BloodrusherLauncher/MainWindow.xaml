@@ -5,6 +5,11 @@
         MinHeight="780" MinWidth="1280" WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
         Background="#08090F" Foreground="#F6F1F3">
     <Window.Resources>
+        <BitmapImage x:Key="NavIconAtlas" UriSource="pack://application:,,,/BloodrusherLauncher;component/Assets/br-nav-icons.png" CacheOption="OnLoad"/>
+        <CroppedBitmap x:Key="HomeNavIcon" Source="{StaticResource NavIconAtlas}" SourceRect="0,0,32,32"/>
+        <CroppedBitmap x:Key="ProfileNavIcon" Source="{StaticResource NavIconAtlas}" SourceRect="32,0,32,32"/>
+        <CroppedBitmap x:Key="ShopNavIcon" Source="{StaticResource NavIconAtlas}" SourceRect="64,0,32,32"/>
+        <CroppedBitmap x:Key="SettingsNavIcon" Source="{StaticResource NavIconAtlas}" SourceRect="96,0,32,32"/>
         <LinearGradientBrush x:Key="PanelBrush" StartPoint="0,0" EndPoint="1,1">
             <GradientStop Color="#211923" Offset="0"/>
             <GradientStop Color="#11131D" Offset="1"/>
@@ -183,10 +188,10 @@
                             <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Height="56" Width="76" Stretch="Uniform" HorizontalAlignment="Left" Margin="2,2,0,3"/>
                             <TextBlock Text="BLOODRUSHER" Foreground="#FFF4F6" FontSize="20" FontWeight="Black" FontStyle="Italic"/>
                             <TextBlock Text="M I N E C R A F T   L A U N C H E R" Foreground="#A98B96" FontSize="7" Margin="1,0,0,27"/>
-                            <Button x:Name="HomeNavButton" Height="58" Background="#4A1428" BorderBrush="#F52D59" BorderThickness="1" Padding="14,0" HorizontalContentAlignment="Left" Click="HomeNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#FF5472" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Главная" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Запуск игры и новости" Foreground="#D8BFC9" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
-                            <Button x:Name="ProfilesNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,7,0,0" Click="ProfilesNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#D5C9CF" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Профиль" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Аккаунт, скин и статистика" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
-                            <Button x:Name="ShopNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,2,0,0" Click="ShopNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE719;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#D5C9CF" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Магазин" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Донат, валюта и наборы" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
-                            <Button x:Name="SettingsNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,2,0,0" Click="SettingsNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#D5C9CF" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Настройки" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Игра, лаунчер и интерфейс" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
+                            <Button x:Name="HomeNavButton" Height="58" Background="#4A1428" BorderBrush="#F52D59" BorderThickness="1" Padding="14,0" HorizontalContentAlignment="Left" Click="HomeNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Source="{StaticResource HomeNavIcon}" Width="25" Height="25" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Главная" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Запуск игры и новости" Foreground="#D8BFC9" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
+                            <Button x:Name="ProfilesNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,7,0,0" Click="ProfilesNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Source="{StaticResource ProfileNavIcon}" Width="25" Height="25" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Профиль" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Аккаунт, скин и статистика" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
+                            <Button x:Name="ShopNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,2,0,0" Click="ShopNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Source="{StaticResource ShopNavIcon}" Width="25" Height="25" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Магазин" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Донат, валюта и наборы" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
+                            <Button x:Name="SettingsNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,2,0,0" Click="SettingsNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><Image Source="{StaticResource SettingsNavIcon}" Width="25" Height="25" Stretch="Uniform" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Настройки" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Игра, лаунчер и интерфейс" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Bottom"><Border Height="1" Background="#442334" Margin="0,0,0,14"/><TextBlock Text="BLOODRUSHER NETWORK" Foreground="#D66B82" FontSize="9" FontWeight="Bold"/><TextBlock Text="v1.3.0  •  АКТУАЛЬНАЯ ВЕРСИЯ" Foreground="#35D98D" FontSize="8" Margin="0,5,0,12"/><Button x:Name="LogoutButton" Content="ВЫЙТИ ИЗ АККАУНТА" Background="#35232E" BorderBrush="#633044" BorderThickness="1" Height="40" Click="LogoutButton_Click"/></StackPanel>
                     </DockPanel>
@@ -254,57 +259,90 @@
             <Grid x:Name="SettingsPage" Grid.Column="1" Margin="28,20,28,16" Visibility="Collapsed">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <TextBlock Text="&#xE713;   НАСТРОЙКИ" FontFamily="Segoe MDL2 Assets" Foreground="#FF5472" FontSize="10" FontWeight="Bold"/>
-                        <TextBlock Text="Настройки лаунчера" FontSize="32" FontWeight="Black" Margin="0,5,0,0"/>
-                        <TextBlock Text="Параметры игрового клиента и оформления." Foreground="#B8A7B0" FontSize="12" Margin="0,5,0,16"/>
-                        <Border Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="19" Margin="0,0,0,10">
+                        <Grid Margin="0,0,0,18">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="ПАПКА ИГРЫ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
-                                <TextBlock Text="Расположение файлов Minecraft" Foreground="#B9AAB1" FontSize="11" Margin="0,4,0,8"/>
-                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <TextBlock Text="LAUNCHER CONTROL  /  ПАРАМЕТРЫ" Foreground="#FF718A" FontSize="10" FontWeight="Bold" CharacterSpacing="90"/>
+                                <TextBlock Text="Настройки" FontSize="34" FontWeight="Black" Margin="0,5,0,2"/>
+                                <TextBlock Text="Настрой клиент под свою систему и стиль игры." Foreground="#B8A7B0" FontSize="12"/>
+                            </StackPanel>
+                            <Border Grid.Column="1" Background="#211923" BorderBrush="#713047" BorderThickness="1" CornerRadius="12" Padding="15,10" VerticalAlignment="Center">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Fill="#55D99A" Margin="0,0,9,0" VerticalAlignment="Center"/>
+                                    <StackPanel><TextBlock Text="КОНФИГУРАЦИЯ" Foreground="#D98A9B" FontSize="8" FontWeight="Bold"/><TextBlock Text="Локальные параметры" Foreground="#F3EDEF" FontSize="11" FontWeight="SemiBold"/></StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="1.12*"/><ColumnDefinition Width="0.88*"/></Grid.ColumnDefinitions>
+                            <Border Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="19" Margin="0,0,7,0">
+                                <StackPanel>
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel><TextBlock Text="01  /  ПАПКА ИГРЫ" Foreground="#FF718A" FontSize="9" FontWeight="Bold"/><TextBlock Text="Расположение Minecraft" Foreground="#F5EDF1" FontSize="15" FontWeight="Bold" Margin="0,5,0,0"/></StackPanel>
+                                        <Border Grid.Column="1" Width="36" Height="36" CornerRadius="10" Background="#34202B"><TextBlock Text="▣" Foreground="#FF718A" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                    </Grid>
+                                    <TextBlock Text="Здесь хранятся игровые файлы, моды и настройки клиента." Foreground="#AFA0A9" FontSize="10" TextWrapping="Wrap" Margin="0,7,0,12"/>
                                     <TextBox x:Name="GameFolderPathBox" Height="40" IsReadOnly="True" FontSize="11" Padding="10,7"/>
-                                    <Button Grid.Column="1" x:Name="ChooseGameFolderButton" Content="ВЫБРАТЬ ПАПКУ" Width="140" Height="40" Margin="8,0,0,0" Background="#40303A" Click="ChooseGameFolderButton_Click"/>
-                                    <Button Grid.Column="2" x:Name="ResetGameFolderButton" Content="СБРОСИТЬ" Width="105" Height="40" Margin="8,0,0,0" Background="#40303A" Click="ResetGameFolderButton_Click"/>
-                                </Grid>
-                                <Button x:Name="OpenGameFolderButton" Content="ОТКРЫТЬ ПАПКУ ИГРЫ" Width="190" Height="36" HorizontalAlignment="Left" Background="#40303A" Margin="0,9,0,0" Click="OpenGameFolderButton_Click"/>
-                            </StackPanel>
+                                    <WrapPanel Margin="0,9,0,0">
+                                        <Button x:Name="ChooseGameFolderButton" Content="ВЫБРАТЬ ПАПКУ" Width="140" Height="38" Margin="0,0,8,0" Click="ChooseGameFolderButton_Click"/>
+                                        <Button x:Name="OpenGameFolderButton" Content="ОТКРЫТЬ" Width="105" Height="38" Background="#40303A" Click="OpenGameFolderButton_Click"/>
+                                        <Button x:Name="ResetGameFolderButton" Content="СБРОСИТЬ" Width="105" Height="38" Background="#40303A" Margin="8,0,0,0" Click="ResetGameFolderButton_Click"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="19" Margin="7,0,0,0">
+                                <StackPanel>
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <StackPanel><TextBlock Text="02  /  ОПЕРАТИВНАЯ ПАМЯТЬ" Foreground="#FF718A" FontSize="9" FontWeight="Bold"/><TextBlock Text="Выделение RAM" Foreground="#F5EDF1" FontSize="15" FontWeight="Bold" Margin="0,5,0,0"/></StackPanel>
+                                        <Border Grid.Column="1" Width="36" Height="36" CornerRadius="10" Background="#34202B"><TextBlock Text="▤" Foreground="#FF718A" FontSize="19" HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+                                    </Grid>
+                                    <TextBlock Text="Объём памяти для запуска Minecraft Java." Foreground="#AFA0A9" FontSize="10" Margin="0,7,0,12"/>
+                                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="105"/></Grid.ColumnDefinitions>
+                                        <Slider x:Name="RamSlider" Minimum="1024" Maximum="8192" TickFrequency="512" IsSnapToTickEnabled="True" ValueChanged="RamSlider_ValueChanged" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <ComboBox x:Name="RamCombo" Grid.Column="1" Height="40" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540" SelectionChanged="RamCombo_SelectionChanged"/>
+                                    </Grid>
+                                    <TextBlock x:Name="RamValueLabel" Foreground="#FF9AAF" FontSize="13" FontWeight="Bold" Margin="0,12,0,0"/>
+                                    <TextBlock Text="Лаунчер оставляет резерв физической памяти для Windows и фоновых процессов." Foreground="#A18E99" FontSize="10" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                            <Border Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="19" Margin="0,0,7,0">
+                                <StackPanel>
+                                    <TextBlock Text="03  /  ВНЕШНИЙ ВИД" Foreground="#FF718A" FontSize="9" FontWeight="Bold"/>
+                                    <TextBlock Text="Тема оформления" Foreground="#F5EDF1" FontSize="15" FontWeight="Bold" Margin="0,5,0,4"/>
+                                    <TextBlock Text="Выбери цветовую схему интерфейса." Foreground="#AFA0A9" FontSize="10" Margin="0,0,0,12"/>
+                                    <UniformGrid Columns="3">
+                                        <RadioButton x:Name="ThemeCrimsonRadio" Content="Кровавая" GroupName="LauncherTheme" Foreground="#F3EDEF" Checked="ThemeRadio_Checked" Margin="3"/>
+                                        <RadioButton x:Name="ThemeDarkRadio" Content="Тёмная" GroupName="LauncherTheme" Foreground="#F3EDEF" Checked="ThemeRadio_Checked" Margin="3"/>
+                                        <RadioButton x:Name="ThemeLightRadio" Content="Светлая" GroupName="LauncherTheme" Foreground="#F3EDEF" Checked="ThemeRadio_Checked" Margin="3"/>
+                                    </UniformGrid>
+                                    <Border Height="5" CornerRadius="3" Margin="0,13,0,0"><Border.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,0"><GradientStop Color="#F04B68"/><GradientStop Color="#80152F" Offset="0.5"/><GradientStop Color="#343746" Offset="1"/></LinearGradientBrush></Border.Background></Border>
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="1" Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="19" Margin="7,0,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="04  /  ЯЗЫК ИНТЕРФЕЙСА" Foreground="#FF718A" FontSize="9" FontWeight="Bold"/>
+                                    <TextBlock Text="Язык лаунчера" Foreground="#F5EDF1" FontSize="15" FontWeight="Bold" Margin="0,5,0,4"/>
+                                    <TextBlock Text="Доступная локализация интерфейса." Foreground="#AFA0A9" FontSize="10" Margin="0,0,0,12"/>
+                                    <ComboBox x:Name="LanguageCombo" Width="220" Height="40" HorizontalAlignment="Left" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540" SelectionChanged="LanguageCombo_SelectionChanged">
+                                        <ComboBoxItem Content="Русский" Tag="ru"/>
+                                    </ComboBox>
+                                    <TextBlock Text="Другие языки появятся после добавления переводов." Foreground="#A18E99" FontSize="10" TextWrapping="Wrap" Margin="0,9,0,0"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                        <Border Background="#241923" BorderBrush="#713047" BorderThickness="1" CornerRadius="14" Padding="15" Margin="0,0,0,4">
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center"><TextBlock Text="ПРИМЕНЕНИЕ ИЗМЕНЕНИЙ" Foreground="#FF718A" FontSize="9" FontWeight="Bold"/><TextBlock Text="Сохрани параметры, чтобы они использовались при следующем запуске." Foreground="#C5B5BD" FontSize="10" Margin="0,4,0,0"/></StackPanel>
+                                <WrapPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <Button x:Name="ResetAllSettingsButton" Content="СБРОСИТЬ" Width="112" Height="42" Background="#40303A" Margin="0,0,8,0" Click="ResetAllSettingsButton_Click"/>
+                                    <Button x:Name="SaveSettingsButton" Content="СОХРАНИТЬ НАСТРОЙКИ" Width="205" Height="42" Click="SaveSettingsButton_Click"/>
+                                </WrapPanel>
+                            </Grid>
                         </Border>
-                        <Border Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="19" Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="ТЕМА ОФОРМЛЕНИЯ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
-                                <TextBlock Text="Выбери цветовую схему лаунчера" Foreground="#B9AAB1" FontSize="11" Margin="0,4,0,10"/>
-                                <UniformGrid Columns="3">
-                                    <RadioButton x:Name="ThemeCrimsonRadio" Content="Кровавая" GroupName="LauncherTheme" Foreground="#F3EDEF" Checked="ThemeRadio_Checked" Margin="4"/>
-                                    <RadioButton x:Name="ThemeDarkRadio" Content="Тёмная" GroupName="LauncherTheme" Foreground="#F3EDEF" Checked="ThemeRadio_Checked" Margin="4"/>
-                                    <RadioButton x:Name="ThemeLightRadio" Content="Светлая" GroupName="LauncherTheme" Foreground="#F3EDEF" Checked="ThemeRadio_Checked" Margin="4"/>
-                                </UniformGrid>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="{StaticResource PanelBrush}" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="16" Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="ЯЗЫК" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
-                                <ComboBox x:Name="LanguageCombo" Width="220" Height="40" HorizontalAlignment="Left" Margin="0,8,0,0" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540" SelectionChanged="LanguageCombo_SelectionChanged">
-                                    <ComboBoxItem Content="Русский" Tag="ru"/>
-                                </ComboBox>
-                            </StackPanel>
-                        </Border>
-                        <Border Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="16">
-                            <StackPanel>
-                                <TextBlock Text="ПАМЯТЬ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
-                                <TextBlock Text="Объём оперативной памяти для игры (RAM)" Foreground="#B9AAB1" FontSize="11" Margin="0,4,0,8"/>
-                                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="110"/></Grid.ColumnDefinitions>
-                                    <Slider x:Name="RamSlider" Minimum="1024" Maximum="8192" TickFrequency="512" IsSnapToTickEnabled="True" ValueChanged="RamSlider_ValueChanged" VerticalAlignment="Center"/>
-                                    <ComboBox x:Name="RamCombo" Grid.Column="1" Height="40" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540" SelectionChanged="RamCombo_SelectionChanged"/>
-                                </Grid>
-                                <TextBlock x:Name="RamValueLabel" Foreground="#E7A0B0" FontSize="11" Margin="0,7,0,0"/>
-                                <TextBlock Text="Автоматически ограничено доступной физической памятью, оставляя запас Windows." Foreground="#A18E99" FontSize="10" TextWrapping="Wrap" Margin="0,5,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <TextBlock x:Name="SettingsMessage" Foreground="#9AD6A8" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0"/>
-                        <WrapPanel Margin="0,10,0,22">
-                            <Button x:Name="SaveSettingsButton" Content="СОХРАНИТЬ НАСТРОЙКИ" Width="220" Height="46" Margin="0,0,8,0" Click="SaveSettingsButton_Click"/>
-                            <Button x:Name="ResetAllSettingsButton" Content="СБРОСИТЬ НАСТРОЙКИ" Width="190" Height="46" Background="#40303A" Click="ResetAllSettingsButton_Click"/>
-                        </WrapPanel>
+                        <TextBlock x:Name="SettingsMessage" Foreground="#9AD6A8" FontSize="11" TextWrapping="Wrap" Margin="2,10,0,18"/>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
