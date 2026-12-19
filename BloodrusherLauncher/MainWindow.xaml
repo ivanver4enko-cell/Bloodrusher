@@ -14,24 +14,6 @@
             <GradientStop Color="#8E142F" Offset="1"/>
         </LinearGradientBrush>
         <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#151720"/>
-            <Setter Property="Foreground" Value="#FFF8FA"/>
-            <Setter Property="BorderBrush" Value="#49313D"/>
-            <Setter Property="CaretBrush" Value="#FFFFFF"/>
-            <Setter Property="Padding" Value="15,11"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-        </Style>
-        <Style TargetType="PasswordBox">
-            <Setter Property="Background" Value="#151720"/>
-            <Setter Property="Foreground" Value="#FFF8FA"/>
-            <Setter Property="BorderBrush" Value="#49313D"/>
-            <Setter Property="Padding" Value="15,11"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Height" Value="48"/>
-        </Style>
-        <Style TargetType="TextBox">
             <Setter Property="Background" Value="#11131C"/>
             <Setter Property="Foreground" Value="#FFF6F8"/>
             <Setter Property="BorderBrush" Value="#543044"/>
@@ -112,7 +94,7 @@
                 </LinearGradientBrush>
             </Border.Background>
         </Border>
-        <Border Grid.Row="0" Background="#10111A" BorderBrush="#30202A" BorderThickness="0,0,0,1">
+        <Border Grid.Row="0" Background="#F20D0F18" BorderBrush="#63253C" BorderThickness="0,0,0,1">
             <Grid Margin="34,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -257,7 +239,7 @@
                             <Border Background="#15141D" BorderBrush="#49303A" BorderThickness="1" CornerRadius="14" Padding="16" Margin="0,0,0,14">
                                 <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <StackPanel><TextBlock Text="ТВОЙ ИГРОВОЙ ПРОФИЛЬ" Foreground="#E97991" FontSize="9" FontWeight="Bold"/><TextBlock Text="Выбери, кем войдёшь в мир" Foreground="#FFF2F5" FontSize="16" FontWeight="Bold" Margin="0,4,0,9"/><ComboBox x:Name="ProfilesCombo" Height="42" FontSize="14" Padding="10,6" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540" DisplayMemberPath="Nickname" SelectedValuePath="Id" SelectionChanged="ProfilesCombo_SelectionChanged"/></StackPanel>
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="12,0,0,0"><TextBlock Text="АККАУНТ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/><TextBlock x:Name="AccountLabel" Text="Bloodrusher ID" Foreground="#FFF2F5" FontSize="14" FontWeight="Bold" Margin="0,6,0,0"/></StackPanel>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Bottom" Margin="12,0,0,0"><TextBlock Text="АККАУНТ" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/><TextBlock x:Name="AccountLabel" Text="Bloodrusher ID" Foreground="#FFF2F5" FontSize="14" FontWeight="Bold" Margin="0,6,0,0"/></StackPanel>
                                 </Grid>
                             </Border>
                             <Grid Margin="0,0,0,20"><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions><TextBox x:Name="NewProfileBox" MaxLength="16" Height="40" ToolTip="3–16 латинских букв, цифр или подчёркиваний"/><Button x:Name="CreateProfileButton" Grid.Column="1" Content="СОЗДАТЬ ПРОФИЛЬ" Width="170" Height="40" Margin="8,0,0,0" Background="#49303D" Click="CreateProfileButton_Click"/></Grid>
@@ -269,7 +251,7 @@
                     <StackPanel>
                         <TextBlock Text="&#xE713;   НАСТРОЙКИ" FontFamily="Segoe MDL2 Assets" Foreground="#FF5472" FontSize="10" FontWeight="Bold"/>
                         <TextBlock Text="Настройки лаунчера" FontSize="32" FontWeight="Black" Margin="0,5,0,0"/>
-                        <TextBlock Text="Параметры игрового клиента и оформления." Foreground="#A99AA3" FontSize="12" Margin="0,5,0,16"/>
+                        <TextBlock Text="Параметры игрового клиента и оформления." Foreground="#B8A7B0" FontSize="12" Margin="0,5,0,16"/>
                         <Border Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="19" Margin="0,0,0,10">
                             <StackPanel>
                                 <TextBlock Text="ПАПКА ИГРЫ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
@@ -282,7 +264,7 @@
                                 <Button x:Name="OpenGameFolderButton" Content="ОТКРЫТЬ ПАПКУ ИГРЫ" Width="190" Height="36" HorizontalAlignment="Left" Background="#40303A" Margin="0,9,0,0" Click="OpenGameFolderButton_Click"/>
                             </StackPanel>
                         </Border>
-                        <Border Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="16" Margin="0,0,0,10">
+                        <Border Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="19" Margin="0,0,0,10">
                             <StackPanel>
                                 <TextBlock Text="ТЕМА ОФОРМЛЕНИЯ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
                                 <TextBlock Text="Выбери цветовую схему лаунчера" Foreground="#B9AAB1" FontSize="11" Margin="0,4,0,10"/>
@@ -293,7 +275,7 @@
                                 </UniformGrid>
                             </StackPanel>
                         </Border>
-                        <Border Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="16" Margin="0,0,0,10">
+                        <Border Background="{StaticResource PanelBrush}" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="16" Margin="0,0,0,10">
                             <StackPanel>
                                 <TextBlock Text="ЯЗЫК" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
                                 <ComboBox x:Name="LanguageCombo" Width="220" Height="40" HorizontalAlignment="Left" Margin="0,8,0,0" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540" SelectionChanged="LanguageCombo_SelectionChanged">
@@ -310,7 +292,7 @@
                                     <ComboBox x:Name="RamCombo" Grid.Column="1" Height="40" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540" SelectionChanged="RamCombo_SelectionChanged"/>
                                 </Grid>
                                 <TextBlock x:Name="RamValueLabel" Foreground="#E7A0B0" FontSize="11" Margin="0,7,0,0"/>
-                                <TextBlock Text="Автоматически ограничено доступной физической памятью, оставляя запас Windows." Foreground="#95838C" FontSize="10" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                                <TextBlock Text="Автоматически ограничено доступной физической памятью, оставляя запас Windows." Foreground="#A18E99" FontSize="10" TextWrapping="Wrap" Margin="0,5,0,0"/>
                             </StackPanel>
                         </Border>
                         <TextBlock x:Name="SettingsMessage" Foreground="#9AD6A8" FontSize="11" TextWrapping="Wrap" Margin="0,12,0,0"/>
@@ -355,7 +337,7 @@
                             <TextBlock Text="Время в игре     —" Foreground="#C1ADB5" Margin="0,9,0,0"/>
                             <TextBlock Text="Победы              —" Foreground="#C1ADB5" Margin="0,7,0,0"/>
                             <TextBlock Text="Убийства           —" Foreground="#C1ADB5" Margin="0,7,0,0"/>
-                            <TextBlock Text="Статистика появится после подключения игрового API." Foreground="#95838C" FontSize="9" TextWrapping="Wrap" Margin="0,9,0,14"/>
+                            <TextBlock Text="Статистика появится после подключения игрового API." Foreground="#A18E99" FontSize="9" TextWrapping="Wrap" Margin="0,9,0,14"/>
                             <Border Height="1" Background="#49313B" Margin="0,0,0,13"/>
                             <TextBlock Text="ЛОКАЛЬНЫЙ СКИН" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
                             <TextBlock Text="PNG-файл хранится на этом компьютере; загрузка скина в аккаунт пока не поддерживается сервером." Foreground="#95838C" FontSize="9" TextWrapping="Wrap" Margin="0,7,0,10"/>
@@ -386,7 +368,7 @@
                     <Border x:Name="ShopPrivilegeCard" Background="#1B1520" BorderBrush="#793149" BorderThickness="1" CornerRadius="17" Padding="20" Margin="0,0,8,8">
                         <StackPanel><TextBlock Text="&#xE734;   ПРИВИЛЕГИИ" FontFamily="Segoe MDL2 Assets" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/><TextBlock Text="Особые возможности" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Уникальные возможности и расширенные права на сервере." Foreground="#B9AAB1" TextWrapping="Wrap"/><WrapPanel Margin="0,12,0,0"><Button Content="ПОДРОБНЕЕ" Height="36" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="36" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel>
                     </Border>
-                    <Border x:Name="ShopCurrencyCard" Grid.Column="1" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="18" Margin="8,0,0,8">
+                    <Border x:Name="ShopCurrencyCard" Grid.Column="1" Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="20" Margin="8,0,0,8">
                         <StackPanel><TextBlock Text="&#xEAFD;   ИГРОВАЯ ВАЛЮТА" FontFamily="Segoe MDL2 Assets" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/><TextBlock Text="Монеты Bloodrusher" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Внутриигровая валюта для покупок и улучшений." Foreground="#B9AAB1" TextWrapping="Wrap"/><WrapPanel Margin="0,12,0,0"><Button Content="ПОДРОБНЕЕ" Height="36" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="36" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel>
                     </Border>
                     <Border x:Name="ShopKitsCard" Grid.Row="1" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="18" Margin="0,8,8,0">
@@ -399,9 +381,9 @@
                 </Grid>
             </Grid>
         </Grid>
-        <Border Grid.Row="2" Background="#10111A" BorderBrush="#30202A" BorderThickness="0,1,0,0" Padding="16,7">
-            <Grid><TextBlock Text="BLOODRUSHER NETWORK" FontSize="8" Foreground="#806F78" HorizontalAlignment="Left"/>
-                <TextBlock Text="SECURE PROFILE TICKETS  •  JAVA EDITION" FontSize="8" Foreground="#806F78" HorizontalAlignment="Right"/></Grid>
+        <Border Grid.Row="2" Background="#F20D0F18" BorderBrush="#63253C" BorderThickness="0,1,0,0" Padding="16,7">
+            <Grid><TextBlock Text="BLOODRUSHER NETWORK  •  MINECRAFT JAVA EDITION" FontSize="8" Foreground="#9C7D89" HorizontalAlignment="Left"/>
+                <TextBlock Text="SECURE PROFILE TICKETS  •  FABRIC 1.21.4" FontSize="8" Foreground="#9C7D89" HorizontalAlignment="Right"/></Grid>
         </Border>
         </Grid>
     </Grid>
