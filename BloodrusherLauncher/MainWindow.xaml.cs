@@ -42,12 +42,13 @@ public partial class MainWindow : Window
 
         _api.AccessToken = _token;
         try { await ShowDashboardAsync(); }
-        catch
+        catch (Exception ex)
         {
-            SessionStore.Clear();
-            _token = null;
-            _savedLogin = null;
+            // A network outage must not destroy a valid locally protected session.
+            // Keep the token so the launcher can retry profile loading on the next start.
             ShowAuth();
+            LoginBox.Text = _savedLogin ?? "";
+            AuthMessage.Text = "Не удалось восстановить сессию. Проверьте подключение к серверу и войдите повторно. " + ex.Message;
         }
     }
 
