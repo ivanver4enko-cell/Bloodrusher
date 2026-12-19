@@ -1,7 +1,9 @@
 using System.IO;
+using System.Diagnostics;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
+using System.Windows.Controls;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.ProcessBuilder;
@@ -19,11 +21,13 @@ public partial class MainWindow : Window
     private string? _savedLogin;
     private bool _registerMode;
     private bool _busy;
+    private int _maximumRamMb = 4096;
     private List<PlayerProfile> _profiles = [];
 
     public MainWindow()
     {
         InitializeComponent();
+        InitializeSettings();
         Loaded += MainWindow_Loaded;
         Closed += (_, _) => _api.Dispose();
     }
@@ -49,6 +53,115 @@ public partial class MainWindow : Window
             ShowAuth();
             LoginBox.Text = _savedLogin ?? "";
             AuthMessage.Text = "Не удалось восстановить сессию. Проверьте подключение к серверу и войдите повторно. " + ex.Message;
+        }
+    }
+
+    private string SettingsFilePath => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "Bloodrusher", "launcher-settings.json");
+
+    private void InitializeSettings()
+    {
+        var totalRamMb = (int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024 / 1024);
+        var safeMaximum = Math.Max(2048, totalRamMb - 2048);
+        var choices = new[] { 2048, 3072, 4096, 6144, 8192 };
+        foreach (var value in choices.Where(x => x <= safeMaximum))
+            RamCombo.Items.Add(new ComboBoxItem { Content = (value / 1024.0).ToString("0.#") + " ГБ", Tag = value });
+
+        var savedValue = 4096;
+        try
+        {
+            if (File.Exists(SettingsFilePath))
+            {
+                var settings = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(SettingsFilePath));
+                if (settings is not null) savedValue = settings.MaximumRamMb;
+            }
+        }
+        catch { /* A damaged optional settings file must not prevent launcher startup. */ }
+
+        var selected = RamCombo.Items.Cast<ComboBoxItem>()
+            .FirstOrDefault(item => (int)item.Tag == savedValue)
+            ?? RamCombo.Items.Cast<ComboBoxItem>().LastOrDefault();
+        if (selected is not null)
+        {
+            RamCombo.SelectedItem = selected;
+            _maximumRamMb = (int)selected.Tag;
+        }
+        GameFolderLabel.Text = Path.Combine(_root, "game");
+    }
+
+    private void ShowHomePage()
+    {
+        HomePage.Visibility = Visibility.Visible;
+        SettingsPage.Visibility = Visibility.Collapsed;
+        HomeNavButton.Foreground = System.Windows.Media.Brushes.White;
+        ProfilesNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
+        SettingsNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
+    }
+
+    private void HomeNavButton_Click(object sender, RoutedEventArgs e) => ShowHomePage();
+
+    private void ProfilesNavButton_Click(object sender, RoutedEventArgs e)
+    {
+        ShowHomePage();
+        ProfilesCombo.Focus();
+        ProfilesCombo.IsDropDownOpen = true;
+    }
+
+    private void SettingsNavButton_Click(object sender, RoutedEventArgs e)
+    {
+        HomePage.Visibility = Visibility.Collapsed;
+        SettingsPage.Visibility = Visibility.Visible;
+        HomeNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
+        ProfilesNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
+        SettingsNavButton.Foreground = System.Windows.Media.Brushes.White;
+        SettingsMessage.Text = "";
+    }
+
+    private void SaveSettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (RamCombo.SelectedItem is not ComboBoxItem selected || selected.Tag is not int ramMb)
+        {
+            SettingsMessage.Text = "Выберите объём памяти.";
+            return;
+        }
+
+        try
+        {
+            var directory = Path.GetDirectoryName(SettingsFilePath)!;
+            Directory.CreateDirectory(directory);
+            var temporaryPath = SettingsFilePath + ".tmp";
+            try
+            {
+                var json = JsonSerializer.Serialize(new LauncherSettings { MaximumRamMb = ramMb });
+                File.WriteAllText(temporaryPath, json);
+                File.Move(temporaryPath, SettingsFilePath, overwrite: true);
+            }
+            finally
+            {
+                if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
+            }
+
+            _maximumRamMb = ramMb;
+            SettingsMessage.Text = "Сохранено. Minecraft будет использовать до " + (ramMb / 1024.0).ToString("0.#") + " ГБ памяти.";
+        }
+        catch (Exception ex)
+        {
+            SettingsMessage.Text = "Не удалось сохранить настройки: " + ex.Message;
+        }
+    }
+
+    private void OpenGameFolderButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var gamePath = Path.Combine(_root, "game");
+            Directory.CreateDirectory(gamePath);
+            Process.Start(new ProcessStartInfo("explorer.exe", gamePath) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            SettingsMessage.Text = "Не удалось открыть папку игры: " + ex.Message;
         }
     }
 
@@ -117,6 +230,7 @@ public partial class MainWindow : Window
             : "";
         DashboardMessage.Foreground = System.Windows.Media.Brushes.Salmon;
         GameStatus.Text = $"Minecraft Java {MinecraftVersion}  •  Fabric  •  {ServerAddress}:{ServerPort}";
+        ShowHomePage();
     }
 
     private async void CreateProfileButton_Click(object sender, RoutedEventArgs e)
@@ -205,7 +319,7 @@ public partial class MainWindow : Window
             {
                 Session = session,
                 MinimumRamMb = 1024,
-                MaximumRamMb = 4096,
+                MaximumRamMb = _maximumRamMb,
                 GameLauncherName = "Bloodrusher",
                 GameLauncherVersion = "0.3.0",
                 ServerIp = ServerAddress,
@@ -290,6 +404,11 @@ public partial class MainWindow : Window
         ProfilesCombo.IsEnabled = !busy;
         PlayButton.IsEnabled = !busy;
         LogoutButton.IsEnabled = !busy;
+    }
+
+    private sealed class LauncherSettings
+    {
+        public int MaximumRamMb { get; set; } = 4096;
     }
 
     private sealed class InstallMarker
