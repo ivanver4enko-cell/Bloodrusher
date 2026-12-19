@@ -1,6 +1,7 @@
 using System.IO;
 using System.Diagnostics;
 using System.Security.Cryptography;
+using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
@@ -62,7 +63,8 @@ public partial class MainWindow : Window
 
     private void InitializeSettings()
     {
-        var totalRamMb = (int)(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / 1024 / 1024);
+        var totalRamMb = GetTotalPhysicalMemoryMb();
+        // Keep at least 2 GiB for Windows, the launcher and background services.
         var safeMaximum = Math.Max(2048, totalRamMb - 2048);
         var choices = new[] { 2048, 3072, 4096, 6144, 8192 };
         foreach (var value in choices.Where(x => x <= safeMaximum))
@@ -89,6 +91,34 @@ public partial class MainWindow : Window
         }
         GameFolderLabel.Text = Path.Combine(_root, "game");
     }
+
+
+    private static int GetTotalPhysicalMemoryMb()
+    {
+        var status = new MemoryStatusEx { Length = (uint)Marshal.SizeOf<MemoryStatusEx>() };
+        if (!GlobalMemoryStatusEx(ref status) || status.TotalPhysicalMemory == 0)
+            return 4096; // Conservative fallback if Windows cannot report physical memory.
+
+        return (int)Math.Clamp(status.TotalPhysicalMemory / 1024UL / 1024UL, 2048UL, (ulong)int.MaxValue);
+    }
+
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Auto)]
+    private struct MemoryStatusEx
+    {
+        public uint Length;
+        public uint MemoryLoad;
+        public ulong TotalPhysicalMemory;
+        public ulong AvailablePhysicalMemory;
+        public ulong TotalPageFile;
+        public ulong AvailablePageFile;
+        public ulong TotalVirtual;
+        public ulong AvailableVirtual;
+        public ulong AvailableExtendedVirtual;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
 
     private void ShowHomePage()
     {
