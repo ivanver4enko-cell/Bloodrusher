@@ -132,23 +132,39 @@ public partial class MainWindow : Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
 
+    private void SetActiveNavigation(Button active)
+    {
+        var inactiveBackground = System.Windows.Media.Brushes.Transparent;
+        var inactiveBorder = System.Windows.Media.Brushes.Transparent;
+        var activeBackground = new System.Windows.Media.SolidColorBrush(
+            System.Windows.Media.Color.FromRgb(74, 20, 40));
+        var activeBorder = new System.Windows.Media.SolidColorBrush(
+            System.Windows.Media.Color.FromRgb(245, 45, 89));
+
+        foreach (var button in new[] { HomeNavButton, ProfilesNavButton, ShopNavButton, SettingsNavButton })
+        {
+            var isActive = ReferenceEquals(button, active);
+            button.Background = isActive ? activeBackground : inactiveBackground;
+            button.BorderBrush = isActive ? activeBorder : inactiveBorder;
+            button.Foreground = isActive
+                ? System.Windows.Media.Brushes.White
+                : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(213, 201, 207));
+        }
+    }
+
     private void HideContentPages()
     {
         HomePage.Visibility = Visibility.Collapsed;
         ProfilePage.Visibility = Visibility.Collapsed;
         ShopPage.Visibility = Visibility.Collapsed;
         SettingsPage.Visibility = Visibility.Collapsed;
-        HomeNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
-        ProfilesNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
-        ShopNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
-        SettingsNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
     }
 
     private void ShowHomePage()
     {
         HideContentPages();
         HomePage.Visibility = Visibility.Visible;
-        HomeNavButton.Foreground = System.Windows.Media.Brushes.White;
+        SetActiveNavigation(HomeNavButton);
     }
 
     private void HomeNavButton_Click(object sender, RoutedEventArgs e) => ShowHomePage();
@@ -157,7 +173,7 @@ public partial class MainWindow : Window
     {
         HideContentPages();
         ProfilePage.Visibility = Visibility.Visible;
-        ProfilesNavButton.Foreground = System.Windows.Media.Brushes.White;
+        SetActiveNavigation(ProfilesNavButton);
         ProfilePageCombo.ItemsSource = _profiles;
         ProfilePageCombo.SelectedItem = ProfilesCombo.SelectedItem;
         ProfileAccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
@@ -168,7 +184,7 @@ public partial class MainWindow : Window
     {
         HideContentPages();
         ShopPage.Visibility = Visibility.Visible;
-        ShopNavButton.Foreground = System.Windows.Media.Brushes.White;
+        SetActiveNavigation(ShopNavButton);
         ShopMessage.Text = "Каталог отображает разделы из макета. Серверный каталог и оплата пока не подключены.";
     }
 
@@ -384,7 +400,7 @@ public partial class MainWindow : Window
     {
         HideContentPages();
         SettingsPage.Visibility = Visibility.Visible;
-        SettingsNavButton.Foreground = System.Windows.Media.Brushes.White;
+        SetActiveNavigation(SettingsNavButton);
         SettingsMessage.Text = "";
     }
 
