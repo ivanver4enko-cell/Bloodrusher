@@ -23,6 +23,10 @@ public partial class MainWindow : Window
     private bool _registerMode;
     private bool _busy;
     private int _maximumRamMb = 4096;
+    private string _gamePath = "";
+    private string _theme = "crimson";
+    private string _language = "ru";
+    private bool _loadingSettings;
     private List<PlayerProfile> _profiles = [];
 
     public MainWindow()
@@ -63,35 +67,41 @@ public partial class MainWindow : Window
 
     private void InitializeSettings()
     {
+        _loadingSettings = true;
         var totalRamMb = GetTotalPhysicalMemoryMb();
-        // Keep at least 2 GiB for Windows, the launcher and background services.
-        var safeMaximum = Math.Max(2048, totalRamMb - 2048);
-        var choices = new[] { 2048, 3072, 4096, 6144, 8192 };
-        foreach (var value in choices.Where(x => x <= safeMaximum))
+        var safeMaximum = Math.Max(1024, totalRamMb - 2048);
+        RamSlider.Maximum = Math.Min(16384, safeMaximum);
+        var choices = new[] { 1024, 2048, 3072, 4096, 5120, 6144, 8192, 10240, 12288, 14336, 16384 }
+            .Where(v => v <= RamSlider.Maximum).ToArray();
+        foreach (var value in choices)
             RamCombo.Items.Add(new ComboBoxItem { Content = (value / 1024.0).ToString("0.#") + " ГБ", Tag = value });
 
-        var savedValue = 4096;
+        LauncherSettings settings = new();
         try
         {
             if (File.Exists(SettingsFilePath))
-            {
-                var settings = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(SettingsFilePath));
-                if (settings is not null) savedValue = settings.MaximumRamMb;
-            }
+                settings = JsonSerializer.Deserialize<LauncherSettings>(File.ReadAllText(SettingsFilePath)) ?? new LauncherSettings();
         }
-        catch { /* A damaged optional settings file must not prevent launcher startup. */ }
-
-        var selected = RamCombo.Items.Cast<ComboBoxItem>()
-            .FirstOrDefault(item => (int)item.Tag == savedValue)
+        catch { }
+        _gamePath = string.IsNullOrWhiteSpace(settings.GamePath) ? _gamePath : settings.GamePath;
+        _theme = settings.Theme is "crimson" or "dark" or "light" ? settings.Theme : "crimson";
+        _language = "ru";
+        _maximumRamMb = Math.Clamp(settings.MaximumRamMb, 1024, (int)RamSlider.Maximum);
+        var selected = RamCombo.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == _maximumRamMb)
             ?? RamCombo.Items.Cast<ComboBoxItem>().LastOrDefault();
         if (selected is not null)
         {
             RamCombo.SelectedItem = selected;
             _maximumRamMb = (int)selected.Tag;
+            RamSlider.Value = _maximumRamMb;
         }
-        GameFolderLabel.Text = Path.Combine(_root, "game");
+        GameFolderLabel.Text = _gamePath;
+        GameFolderPathBox.Text = _gamePath;
+        LanguageCombo.SelectedIndex = 0;
+        ApplyTheme(_theme);
+        _loadingSettings = false;
+        UpdateRamLabel();
     }
-
 
     private static int GetTotalPhysicalMemoryMb()
     {
@@ -335,7 +345,6 @@ public partial class MainWindow : Window
             SettingsMessage.Text = "Выберите объём памяти.";
             return;
         }
-
         try
         {
             var directory = Path.GetDirectoryName(SettingsFilePath)!;
@@ -343,36 +352,122 @@ public partial class MainWindow : Window
             var temporaryPath = SettingsFilePath + ".tmp";
             try
             {
-                var json = JsonSerializer.Serialize(new LauncherSettings { MaximumRamMb = ramMb });
+                var json = JsonSerializer.Serialize(new LauncherSettings
+                {
+                    MaximumRamMb = ramMb, GamePath = _gamePath, Theme = _theme, Language = _language
+                });
                 File.WriteAllText(temporaryPath, json);
                 File.Move(temporaryPath, SettingsFilePath, overwrite: true);
             }
-            finally
-            {
-                if (File.Exists(temporaryPath)) File.Delete(temporaryPath);
-            }
-
+            finally { if (File.Exists(temporaryPath)) File.Delete(temporaryPath); }
             _maximumRamMb = ramMb;
-            SettingsMessage.Text = "Сохранено. Minecraft будет использовать до " + (ramMb / 1024.0).ToString("0.#") + " ГБ памяти.";
+            SettingsMessage.Text = "Настройки сохранены.";
         }
-        catch (Exception ex)
-        {
-            SettingsMessage.Text = "Не удалось сохранить настройки: " + ex.Message;
-        }
+        catch (Exception ex) { SettingsMessage.Text = "Не удалось сохранить настройки: " + ex.Message; }
+    }
+
+    private void ChooseGameFolderButton_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Выберите папку Minecraft", Multiselect = false };
+        if (Directory.Exists(_gamePath)) dialog.InitialDirectory = _gamePath;
+        if (dialog.ShowDialog(this) != true) return;
+        _gamePath = dialog.FolderName;
+        GameFolderLabel.Text = _gamePath;
+        GameFolderPathBox.Text = _gamePath;
+        SettingsMessage.Text = "Путь изменён. Нажмите «Сохранить настройки».";
+    }
+
+    private void ResetGameFolderButton_Click(object sender, RoutedEventArgs e)
+    {
+        _gamePath = Path.Combine(_root, "game");
+        GameFolderLabel.Text = _gamePath;
+        GameFolderPathBox.Text = _gamePath;
+        SettingsMessage.Text = "Установлен путь по умолчанию. Сохраните настройки.";
     }
 
     private void OpenGameFolderButton_Click(object sender, RoutedEventArgs e)
     {
         try
         {
-            var gamePath = Path.Combine(_root, "game");
-            Directory.CreateDirectory(gamePath);
-            Process.Start(new ProcessStartInfo("explorer.exe", gamePath) { UseShellExecute = true });
+            Directory.CreateDirectory(_gamePath);
+            Process.Start(new ProcessStartInfo("explorer.exe", _gamePath) { UseShellExecute = true });
         }
-        catch (Exception ex)
+        catch (Exception ex) { SettingsMessage.Text = "Не удалось открыть папку игры: " + ex.Message; }
+    }
+
+    private void ThemeRadio_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_loadingSettings) return;
+        _theme = ThemeCrimsonRadio.IsChecked == true ? "crimson"
+            : ThemeDarkRadio.IsChecked == true ? "dark" : "light";
+        ApplyTheme(_theme);
+        SettingsMessage.Text = "Тема изменена. Нажмите «Сохранить настройки».";
+    }
+
+    private void ApplyTheme(string theme)
+    {
+        if (ThemeCrimsonRadio is not null)
         {
-            SettingsMessage.Text = "Не удалось открыть папку игры: " + ex.Message;
+            ThemeCrimsonRadio.IsChecked = theme == "crimson";
+            ThemeDarkRadio.IsChecked = theme == "dark";
+            ThemeLightRadio.IsChecked = theme == "light";
         }
+        Background = theme == "light"
+            ? new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(235, 230, 233))
+            : new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(8, 9, 15));
+        if (theme == "light") Foreground = System.Windows.Media.Brushes.Black;
+        else Foreground = System.Windows.Media.Brushes.White;
+    }
+
+    private void LanguageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings || LanguageCombo.SelectedItem is not ComboBoxItem item) return;
+        _language = item.Tag?.ToString() ?? "ru";
+        SettingsMessage.Text = "Для текущей версии доступен русский язык.";
+    }
+
+    private void RamSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (_loadingSettings || RamCombo is null) return;
+        var value = (int)Math.Round(RamSlider.Value / 512.0) * 512;
+        var item = RamCombo.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == value);
+        if (item is not null) RamCombo.SelectedItem = item;
+        UpdateRamLabel();
+    }
+
+    private void RamCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_loadingSettings || RamCombo.SelectedItem is not ComboBoxItem item || item.Tag is not int value) return;
+        _maximumRamMb = value;
+        RamSlider.Value = value;
+        UpdateRamLabel();
+    }
+
+    private void UpdateRamLabel()
+    {
+        if (RamValueLabel is not null)
+            RamValueLabel.Text = $"Выделено: {_maximumRamMb / 1024.0:0.#} ГБ";
+    }
+
+    private void ResetAllSettingsButton_Click(object sender, RoutedEventArgs e)
+    {
+        _loadingSettings = true;
+        _gamePath = Path.Combine(_root, "game");
+        _theme = "crimson";
+        _language = "ru";
+        var defaultRam = Math.Min(4096, (int)RamSlider.Maximum);
+        var item = RamCombo.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == defaultRam)
+            ?? RamCombo.Items.Cast<ComboBoxItem>().Last();
+        RamCombo.SelectedItem = item;
+        _maximumRamMb = (int)item.Tag;
+        RamSlider.Value = _maximumRamMb;
+        GameFolderLabel.Text = _gamePath;
+        GameFolderPathBox.Text = _gamePath;
+        LanguageCombo.SelectedIndex = 0;
+        ApplyTheme(_theme);
+        _loadingSettings = false;
+        UpdateRamLabel();
+        SettingsMessage.Text = "Параметры сброшены. Нажмите «Сохранить настройки», чтобы применить их постоянно.";
     }
 
     private void ShowAuth()
@@ -642,6 +737,9 @@ public partial class MainWindow : Window
     private sealed class LauncherSettings
     {
         public int MaximumRamMb { get; set; } = 4096;
+        public string GamePath { get; set; } = "";
+        public string Theme { get; set; } = "crimson";
+        public string Language { get; set; } = "ru";
     }
 
     private sealed class InstallMarker
