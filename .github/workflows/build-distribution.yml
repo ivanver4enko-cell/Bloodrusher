@@ -50,6 +50,15 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path "dist/assets" | Out-Null
           Invoke-WebRequest -Uri "https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/0.119.2+1.21.4/fabric-api-0.119.2+1.21.4.jar" -OutFile "dist/assets/fabric-api-0.119.2+1.21.4.jar"
+      - name: Validate launcher startup XAML
+        shell: pwsh
+        run: |
+          $xamlPath = "BloodrusherLauncher/MainWindow.xaml"
+          $xaml = Get-Content $xamlPath -Raw
+          if ($xaml -match '<\s*CroppedBitmap\b') {
+            throw "Launcher startup XAML must not instantiate CroppedBitmap resources."
+          }
+          [xml]$null = $xaml
       - name: Publish main launcher
         shell: pwsh
         run: |

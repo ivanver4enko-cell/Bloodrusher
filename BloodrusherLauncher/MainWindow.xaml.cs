@@ -48,12 +48,8 @@ public partial class MainWindow : Window
         }
         catch (Exception ex)
         {
+            // The application-level exception handler displays one error dialog and records the full stack trace.
             App.WriteDiagnostic("MainWindow constructor failed", ex);
-            MessageBox.Show(
-                $"Не удалось открыть Bloodrusher Launcher.\\n\\n{ex.Message}\\n\\nЖурнал: {App.LogFilePath}",
-                "Ошибка запуска Bloodrusher",
-                MessageBoxButton.OK,
-                MessageBoxImage.Error);
             throw;
         }
     }
