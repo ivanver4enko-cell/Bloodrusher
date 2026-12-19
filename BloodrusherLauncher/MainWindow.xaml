@@ -43,7 +43,15 @@
     </Window.Resources>
     <Grid>
         <Grid.RowDefinitions><RowDefinition Height="76"/><RowDefinition Height="*"/><RowDefinition Height="34"/></Grid.RowDefinitions>
-        <Border Grid.RowSpan="3" Background="#08090F"/>
+        <Border Grid.RowSpan="3">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#090A11" Offset="0"/>
+                    <GradientStop Color="#17101A" Offset="0.48"/>
+                    <GradientStop Color="#080A10" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+        </Border>
         <Border Grid.Row="0" Background="#10111A" BorderBrush="#30202A" BorderThickness="0,0,0,1">
             <Grid Margin="34,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -71,9 +79,15 @@
         <Grid Grid.Row="1">
             <Grid x:Name="AuthView" Visibility="Visible" Margin="42,34">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="0.85*"/></Grid.ColumnDefinitions>
-                <Grid Grid.Column="0" Margin="0,0,45,0">
+                <Grid Grid.Column="0" Margin="0,0,45,0" ClipToBounds="True">
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                    <StackPanel VerticalAlignment="Center" Margin="18,0,0,0">
+                    <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png"
+                           Width="430" Height="430" Stretch="Uniform" Opacity="0.055"
+                           HorizontalAlignment="Left" VerticalAlignment="Center"
+                           Margin="-112,0,0,0" IsHitTestVisible="False"/>
+                    <Border Width="3" Height="220" Background="{StaticResource RedBrush}"
+                            HorizontalAlignment="Left" VerticalAlignment="Center" Opacity="0.85"/>
+                    <StackPanel VerticalAlignment="Center" Margin="28,0,0,0">
                         <Border Background="#28131D" BorderBrush="#5C2637" BorderThickness="1" CornerRadius="20" Padding="12,7" HorizontalAlignment="Left">
                             <TextBlock Text="✦  YOUR WORLD. YOUR RULES." Foreground="#E78DA0" FontSize="9" FontWeight="Bold"/>
                         </Border>
@@ -89,8 +103,11 @@
                         <StackPanel Grid.Column="2"><TextBlock Text="03" Foreground="#E65A75" FontSize="10" FontWeight="Bold"/><TextBlock Text="Входи в игру" Foreground="#D9CDD2" FontSize="11" Margin="0,5,0,0"/></StackPanel>
                     </Grid>
                 </Grid>
-                <Border Grid.Column="1" MaxWidth="470" Padding="38" CornerRadius="22" Background="{StaticResource PanelBrush}"
-                        BorderBrush="#50303D" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <Border Grid.Column="1" MaxWidth="470" Padding="38" CornerRadius="22" Background="#E611121B"
+                        BorderBrush="#70404E" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <Border.Effect>
+                        <DropShadowEffect Color="#000000" BlurRadius="34" ShadowDepth="12" Opacity="0.42"/>
+                    </Border.Effect>
                     <StackPanel>
                         <TextBlock Text="BLOODRUSHER ID" FontSize="10" FontWeight="Bold" Foreground="#E66C84"/>
                         <TextBlock x:Name="AuthTitle" Text="С возвращением" FontSize="29" FontWeight="Bold" Margin="0,10,0,0"/>
