@@ -49,7 +49,7 @@
     <Border Grid.Column="0" Background="#E90B0C14" BorderBrush="#9E9B3044" BorderThickness="1" CornerRadius="12" Padding="22">
      <Grid>
       <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="22"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-      <StackPanel><TextBlock Text="МАСТЕР УСТАНОВКИ" FontSize="10" FontWeight="Bold" Foreground="#FFD94C68" LetterSpacing="1.5"/><TextBlock Text="Добро пожаловать" FontSize="22" FontWeight="Bold" Margin="0,7,0,0"/><TextBlock Text="Следуйте этапам, чтобы подготовить игровой клиент." Foreground="#FFAA9BA4" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel>
+      <StackPanel><TextBlock Text="МАСТЕР УСТАНОВКИ" FontSize="10" FontWeight="Bold" Foreground="#FFD94C68"/><TextBlock Text="Добро пожаловать" FontSize="22" FontWeight="Bold" Margin="0,7,0,0"/><TextBlock Text="Следуйте этапам, чтобы подготовить игровой клиент." Foreground="#FFAA9BA4" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"/></StackPanel>
       <Rectangle Grid.Row="2" Width="1" HorizontalAlignment="Left" Margin="17,24,0,0" Fill="#FF653044"/>
       <StackPanel Grid.Row="2" Margin="0,0,0,18">
        <Grid Margin="0,18,0,0"><Grid.ColumnDefinitions><ColumnDefinition Width="38"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions><Border x:Name="Stage1Circle" Width="30" Height="30" CornerRadius="15" Background="#FFB51D3B" BorderBrush="#FFFF8197" BorderThickness="1"><TextBlock Text="1" HorizontalAlignment="Center" VerticalAlignment="Center" FontWeight="Bold"/></Border><StackPanel Grid.Column="1" VerticalAlignment="Center"><TextBlock Text="Установка" Style="{StaticResource StageTitle}"/><TextBlock Text="Выбор расположения" Style="{StaticResource StageSub}"/></StackPanel></Grid>
@@ -63,7 +63,7 @@
     <Border Grid.Column="1" Margin="18,0,0,0" Background="#E90A0B13" BorderBrush="#A7A52E45" BorderThickness="1" CornerRadius="12" Padding="30">
      <Grid>
       <StackPanel x:Name="WelcomePanel">
-       <TextBlock Text="НАЧАЛО УСТАНОВКИ" Foreground="#FFD94C68" FontSize="10" FontWeight="Bold" LetterSpacing="1.5"/>
+       <TextBlock Text="НАЧАЛО УСТАНОВКИ" Foreground="#FFD94C68" FontSize="10" FontWeight="Bold"/>
        <TextBlock Text="Выберите расположение" FontSize="29" FontWeight="Bold" Margin="0,9,0,0"/>
        <TextBlock Text="Укажите папку, в которую будет установлен Bloodrusher. Установщик подготовит игровой клиент и все необходимые компоненты." Foreground="#FFB7A8B0" FontSize="13" TextWrapping="Wrap" Margin="0,10,0,30" MaxWidth="680"/>
        <TextBlock Text="ПАПКА УСТАНОВКИ" FontSize="10" FontWeight="Bold" Foreground="#FFD7C3CC" Margin="0,0,0,8"/>
