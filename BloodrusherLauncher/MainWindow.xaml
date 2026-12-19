@@ -128,28 +128,23 @@
                 </Border>
             </Grid>
 
-            <Grid x:Name="DashboardView" Visibility="Collapsed" Margin="38,30">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <Border Grid.Column="0" Background="#11131D" BorderBrush="#32232C" BorderThickness="1" CornerRadius="16" Padding="18">
+            <Grid x:Name="DashboardView" Visibility="Collapsed" Margin="0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Background="#0B0D14" BorderBrush="#4B1E31" BorderThickness="0,0,1,0" Padding="17,18">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top">
-                            <TextBlock Text="МЕНЮ" Foreground="#8E7C85" FontSize="9" FontWeight="Bold" Margin="4,7,0,18"/>
-                            <Border Background="#321622" CornerRadius="9" Padding="12,11">
-                                <Button x:Name="HomeNavButton" Content="◈   Главная" Background="Transparent" Foreground="#F4B5C2" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Click="HomeNavButton_Click"/>
-                            </Border>
-                            <Button x:Name="ProfilesNavButton" Content="♙   Профиль" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,8,0,0" Click="ProfilesNavButton_Click"/>
-                            <Button x:Name="ShopNavButton" Content="🛒   Магазин" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,4,0,0" Click="ShopNavButton_Click"/>
-                            <Button x:Name="SettingsNavButton" Content="⚙   Настройки" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,4,0,0" Click="SettingsNavButton_Click"/>
+                            <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Height="56" Width="76" Stretch="Uniform" HorizontalAlignment="Left" Margin="2,2,0,3"/>
+                            <TextBlock Text="BLOODRUSHER" Foreground="#FFF4F6" FontSize="20" FontWeight="Black" FontStyle="Italic"/>
+                            <TextBlock Text="M I N E C R A F T   L A U N C H E R" Foreground="#A98B96" FontSize="7" Margin="1,0,0,27"/>
+                            <Button x:Name="HomeNavButton" Height="58" Background="#4A1428" BorderBrush="#F52D59" BorderThickness="1" Padding="14,0" HorizontalContentAlignment="Left" Click="HomeNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE80F;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#FF5472" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Главная" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Запуск игры и новости" Foreground="#D8BFC9" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
+                            <Button x:Name="ProfilesNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,7,0,0" Click="ProfilesNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE77B;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#D5C9CF" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Профиль" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Аккаунт, скин и статистика" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
+                            <Button x:Name="ShopNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,2,0,0" Click="ShopNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE719;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#D5C9CF" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Магазин" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Донат, валюта и наборы" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
+                            <Button x:Name="SettingsNavButton" Height="58" Background="Transparent" Foreground="#EEE5E9" Padding="14,0" HorizontalContentAlignment="Left" Margin="0,2,0,0" Click="SettingsNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="22" Foreground="#D5C9CF" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Настройки" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Игра, лаунчер и интерфейс" Foreground="#B8AAB2" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
                         </StackPanel>
-                        <StackPanel DockPanel.Dock="Bottom">
-                            <Border Height="1" Background="#382832" Margin="0,0,0,14"/>
-                            <TextBlock Text="BLOODRUSHER" Foreground="#D66B82" FontSize="9" FontWeight="Bold"/>
-                            <TextBlock Text="Launcher 0.3.x" Foreground="#81747C" FontSize="9" Margin="0,4,0,12"/>
-                            <Button x:Name="LogoutButton" Content="ВЫЙТИ ИЗ АККАУНТА" Background="#342B34" Height="40" Click="LogoutButton_Click"/>
-                        </StackPanel>
+                        <StackPanel DockPanel.Dock="Bottom"><Border Height="1" Background="#442334" Margin="0,0,0,14"/><TextBlock Text="BLOODRUSHER NETWORK" Foreground="#D66B82" FontSize="9" FontWeight="Bold"/><TextBlock Text="v1.3.0  •  АКТУАЛЬНАЯ ВЕРСИЯ" Foreground="#35D98D" FontSize="8" Margin="0,5,0,12"/><Button x:Name="LogoutButton" Content="ВЫЙТИ ИЗ АККАУНТА" Background="#35232E" BorderBrush="#633044" BorderThickness="1" Height="40" Click="LogoutButton_Click"/></StackPanel>
                     </DockPanel>
                 </Border>
-                <Grid x:Name="HomePage" Grid.Column="1" Margin="18,0,0,0">
+                <Grid x:Name="HomePage" Grid.Column="1" Margin="22,16,22,10">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <Border Height="278" CornerRadius="18" ClipToBounds="True" BorderBrush="#9B2948" BorderThickness="1">
@@ -209,7 +204,7 @@
                         </StackPanel>
                     </ScrollViewer>
                 </Grid>
-            <Grid x:Name="SettingsPage" Grid.Column="1" Margin="24,0,0,0" Visibility="Collapsed">
+            <Grid x:Name="SettingsPage" Grid.Column="1" Margin="28,20,28,16" Visibility="Collapsed">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">
                     <StackPanel>
                         <TextBlock Text="НАСТРОЙКИ" Foreground="#D65A73" FontSize="9" FontWeight="Bold"/>
@@ -266,7 +261,7 @@
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
-            <Grid x:Name="ProfilePage" Grid.Column="1" Margin="24,0,0,0" Visibility="Collapsed">
+            <Grid x:Name="ProfilePage" Grid.Column="1" Margin="28,20,28,16" Visibility="Collapsed">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <StackPanel>
                     <TextBlock Text="BLOODRUSHER ID  /  ПРОФИЛЬ" Foreground="#D65A73" FontSize="9" FontWeight="Bold"/>
@@ -311,7 +306,7 @@
                     </Border>
                 </Grid>
             </Grid>
-            <Grid x:Name="ShopPage" Grid.Column="1" Margin="24,0,0,0" Visibility="Collapsed">
+            <Grid x:Name="ShopPage" Grid.Column="1" Margin="28,20,28,16" Visibility="Collapsed">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <StackPanel>
                     <TextBlock Text="BLOODRUSHER NETWORK" Foreground="#D65A73" FontSize="9" FontWeight="Bold"/>
