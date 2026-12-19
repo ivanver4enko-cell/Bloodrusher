@@ -39,7 +39,7 @@
                     </Border>
                     <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="BLOODRUSHER" FontSize="22" FontWeight="ExtraBold" Foreground="#FFF4F5"/>
-                        <TextBlock Text="MINECRAFT NETWORK" FontSize="9" CharacterSpacing="180" Foreground="#A78C96" Margin="1,2,0,0"/>
+                        <TextBlock Text="MINECRAFT NETWORK" FontSize="9" Foreground="#A78C96" Margin="1,2,0,0"/>
                     </StackPanel>
                 </StackPanel>
                 <TextBlock Grid.Column="2" Text="JAVA EDITION  •  1.21.4" VerticalAlignment="Center" FontSize="10" Foreground="#A88D98"/>
