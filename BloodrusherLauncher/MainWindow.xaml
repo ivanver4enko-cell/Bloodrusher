@@ -172,6 +172,8 @@
 
             <Grid x:Name="DashboardView" Visibility="Collapsed" Margin="0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <Image Grid.Column="1" Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.20" IsHitTestVisible="False"/>
+                <Border Grid.Column="1" Background="#8A080A11" IsHitTestVisible="False"/>
                 <Border Grid.Column="0" Background="#0B0D14" BorderBrush="#4B1E31" BorderThickness="0,0,1,0" Padding="17,18">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top">
@@ -191,7 +193,7 @@
                         <StackPanel>
                             <Border Height="278" CornerRadius="18" ClipToBounds="True" BorderBrush="#9B2948" BorderThickness="1">
                                 <Grid>
-                                    <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#68152D" Offset="0"/><GradientStop Color="#202034" Offset=".52"/><GradientStop Color="#090B13" Offset="1"/></LinearGradientBrush></Grid.Background>
+                                    <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.88"/><Border Background="#70070A13"/><Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#68152D" Offset="0"/><GradientStop Color="#202034" Offset=".52"/><GradientStop Color="#090B13" Offset="1"/></LinearGradientBrush></Grid.Background>
                                     <Ellipse Width="480" Height="480" Fill="#B91E48" Opacity=".16" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-240,-60,0"/><Ellipse Width="260" Height="260" Fill="#294B82" Opacity=".18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,90,-150"/>
                                     <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="270" Height="270" Opacity=".12" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,45,0"/>
                                     <StackPanel VerticalAlignment="Center" Margin="48,0,0,0">
