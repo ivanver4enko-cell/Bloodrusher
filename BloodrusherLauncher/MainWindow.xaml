@@ -101,6 +101,7 @@
                     <Border Width="54" Height="48" Background="Transparent" VerticalAlignment="Center">
                         <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Border>
+        <Image Grid.Row="1" Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.11" IsHitTestVisible="False"/>
                     <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="BLOODRUSHER" FontSize="20" FontWeight="ExtraBold" Foreground="#FFF4F6"/>
                         <TextBlock Text="MINECRAFT NETWORK" FontSize="8" Foreground="#A98B96" Margin="1,1,0,0"/>
