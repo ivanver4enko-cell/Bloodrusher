@@ -16,7 +16,17 @@ internal static class SessionStore
         Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
         var payload = JsonSerializer.Serialize(new SavedSession(token, login));
         var bytes = ProtectedData.Protect(Encoding.UTF8.GetBytes(payload), null, DataProtectionScope.CurrentUser);
-        File.WriteAllBytes(FilePath, bytes);
+        var temporaryPath = FilePath + ".tmp";
+        try
+        {
+            File.WriteAllBytes(temporaryPath, bytes);
+            File.Move(temporaryPath, FilePath, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
     }
 
     public static SavedSession? Load()
