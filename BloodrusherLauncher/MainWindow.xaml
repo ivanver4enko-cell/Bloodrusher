@@ -310,11 +310,18 @@
             </Grid>
             <Grid x:Name="ProfilePage" Grid.Column="1" Margin="28,20,28,16" Visibility="Collapsed">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                <StackPanel>
-                    <TextBlock Text="&#xE77B;   BLOODRUSHER ID  /  ПРОФИЛЬ" FontFamily="Segoe MDL2 Assets" Foreground="#FF5472" FontSize="10" FontWeight="Bold"/>
-                    <TextBlock Text="Твой игровой профиль" FontSize="32" FontWeight="Black" Margin="0,5,0,0"/>
-                    <TextBlock Text="Управление игровыми никами и локальными файлами скинов." Foreground="#A99AA3" FontSize="12" Margin="0,5,0,18"/>
-                </StackPanel>
+                <Border Height="142" Background="#21131F" BorderBrush="#713047" BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,0,0,16" ClipToBounds="True">
+                    <Grid>
+                        <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity=".25"/>
+                        <Border Background="#8A0B0B13"/>
+                        <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="145" Height="145" Opacity=".20" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,26,0"/>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="&#xE77B;   BLOODRUSHER ID  /  ПРОФИЛЬ" FontFamily="Segoe MDL2 Assets" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/>
+                            <TextBlock Text="Твой игровой профиль" FontSize="30" FontWeight="Black" Margin="0,5,0,0"/>
+                            <TextBlock Text="Управление никами, игровыми профилями и локальными файлами скинов." Foreground="#D0BEC6" FontSize="12" Margin="0,5,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
                 <Grid Grid.Row="1">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="0.85*"/></Grid.ColumnDefinitions>
                     <Border Grid.Column="0" Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="18" Padding="24" Margin="0,0,14,0">
