@@ -205,6 +205,13 @@
                                     <TextBlock Text="КЛИЕНТ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
                                     <TextBlock Text="Fabric Loader" FontSize="15" FontWeight="Bold" Margin="0,6,0,2"/>
                                     <TextBlock Text="Версия игры 1.21.4" Foreground="#A9959E" FontSize="10"/>
+                                    <Border Height="1" Background="#49313B" Margin="0,13,0,12"/>
+                                    <TextBlock Text="СОСТОЯНИЕ СЕРВЕРА" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
+                                    <TextBlock x:Name="ServerStatusLabel" Text="Статус не проверен" Foreground="#C1ADB5" FontSize="10" Margin="0,7,0,8"/>
+                                    <WrapPanel>
+                                        <Button x:Name="CheckServerButton" Content="ПРОВЕРИТЬ" Width="112" Height="36" Background="#40303A" Margin="0,0,7,0" Click="CheckServerButton_Click"/>
+                                        <Button Content="КОПИРОВАТЬ IP" Width="112" Height="36" Background="#40303A" Click="CopyServerAddressButton_Click"/>
+                                    </WrapPanel>
                                 </StackPanel>
                             </Border>
                         </StackPanel>
@@ -295,7 +302,7 @@
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                     <Border x:Name="ShopPrivilegeCard" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="18" Margin="0,0,8,8">
-                        <StackPanel><TextBlock Text="ПРИВИЛЕГИИ" Foreground="#E66C84" FontSize="9" FontWeight="Bold"/><TextBlock Text="Особые возможности" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Уникальные возможности и расширенные права на сервере." Foreground="#B9AAB1" TextWrapping="Wrap"/><Button Content="ПОДРОБНЕЕ" Height="38" Width="130" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#40303A" Click="ShopDetailsButton_Click"/></StackPanel>
+                        <StackPanel><TextBlock Text="ПРИВИЛЕГИИ" Foreground="#E66C84" FontSize="9" FontWeight="Bold"/><TextBlock Text="Особые возможности" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Уникальные возможности и расширенные права на сервере." Foreground="#B9AAB1" TextWrapping="Wrap"/><WrapPanel Margin="0,12,0,0"><Button Content="ПОДРОБНЕЕ" Height="36" Width="120" Background="#40303A" Click="ShopDetailsButton_Click"/><Button Content="КУПИТЬ" Height="36" Width="95" Margin="8,0,0,0" Background="#542333" Click="ShopPurchaseButton_Click"/></WrapPanel></StackPanel>
                     </Border>
                     <Border x:Name="ShopCurrencyCard" Grid.Column="1" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="18" Margin="8,0,0,8">
                         <StackPanel><TextBlock Text="ИГРОВАЯ ВАЛЮТА" Foreground="#E66C84" FontSize="9" FontWeight="Bold"/><TextBlock Text="Монеты Bloodrusher" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Внутриигровая валюта для покупок и улучшений." Foreground="#B9AAB1" TextWrapping="Wrap"/><Button Content="ПОДРОБНЕЕ" Height="38" Width="130" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#40303A" Click="ShopDetailsButton_Click"/></StackPanel>

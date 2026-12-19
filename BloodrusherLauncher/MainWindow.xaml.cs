@@ -281,6 +281,45 @@ public partial class MainWindow : Window
         ShopMessage.Text = "Карточка раздела выбрана. Для подробностей и покупки требуется подключить серверный API магазина.";
     }
 
+    private void ShopPurchaseButton_Click(object sender, RoutedEventArgs e)
+    {
+        ShopMessage.Text = "Покупка не отправлена: API магазина и платёжная интеграция ещё не реализованы. Деньги не списываются.";
+    }
+
+    private void CopyServerAddressButton_Click(object sender, RoutedEventArgs e)
+    {
+        Clipboard.SetText($"{ServerAddress}:{ServerPort}");
+        ServerStatusLabel.Text = "Адрес сервера скопирован.";
+    }
+
+    private async void CheckServerButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        _busy = true;
+        CheckServerButton.IsEnabled = false;
+        var timer = Stopwatch.StartNew();
+        try
+        {
+            using var client = new System.Net.Sockets.TcpClient();
+            await client.ConnectAsync(ServerAddress, ServerPort).WaitAsync(TimeSpan.FromSeconds(4));
+            timer.Stop();
+            ServerStatusLabel.Text = $"Сервер доступен • TCP {timer.ElapsedMilliseconds} мс";
+            ServerStatusLabel.Foreground = System.Windows.Media.Brushes.LightGreen;
+        }
+        catch (Exception ex)
+        {
+            ServerStatusLabel.Text = ex is TimeoutException
+                ? "Нет ответа за 4 секунды."
+                : "Сервер недоступен по TCP.";
+            ServerStatusLabel.Foreground = System.Windows.Media.Brushes.Salmon;
+        }
+        finally
+        {
+            _busy = false;
+            CheckServerButton.IsEnabled = true;
+        }
+    }
+
     private void SettingsNavButton_Click(object sender, RoutedEventArgs e)
     {
         HideContentPages();
@@ -584,6 +623,7 @@ public partial class MainWindow : Window
         HomeNavButton.IsEnabled = !busy;
         ProfilesNavButton.IsEnabled = !busy;
         ShopNavButton.IsEnabled = !busy;
+        CheckServerButton.IsEnabled = !busy;
         SettingsNavButton.IsEnabled = !busy;
         ProfileNewNicknameBox.IsEnabled = !busy;
         NewProfileBox.IsEnabled = !busy;
