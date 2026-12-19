@@ -17,5 +17,6 @@
   <ItemGroup>
     <Resource Include="Assets\\bloodrusher-emblem.png" />
     <Resource Include="Assets\\bloodrusher-world-bg.jpg" />
+    <Resource Include="Assets\\br-nav-icons.png" />
   </ItemGroup>
 </Project>
