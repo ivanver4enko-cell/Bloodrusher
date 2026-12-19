@@ -14,14 +14,19 @@
     <PackageReference Include="CmlLib.Core" Version="4.1.0" />
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="Resources\BloodrusherLauncher.exe" Condition="Exists('Resources\BloodrusherLauncher.exe')">
+    <EmbeddedResource Include="Resources\BloodrusherLauncher.exe">
       <LogicalName>BloodrusherInstaller.BloodrusherLauncher.exe</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="Resources\BloodrusherAuthClient-0.2.0.jar" Condition="Exists('Resources\BloodrusherAuthClient-0.2.0.jar')">
+    <EmbeddedResource Include="Resources\BloodrusherAuthClient-0.2.0.jar">
       <LogicalName>BloodrusherInstaller.BloodrusherAuthClient.jar</LogicalName>
     </EmbeddedResource>
-    <EmbeddedResource Include="Resources\fabric-api-0.119.2+1.21.4.jar" Condition="Exists('Resources\fabric-api-0.119.2+1.21.4.jar')">
+    <EmbeddedResource Include="Resources\fabric-api-0.119.2+1.21.4.jar">
       <LogicalName>BloodrusherInstaller.FabricApi.jar</LogicalName>
     </EmbeddedResource>
   </ItemGroup>
+  <Target Name="ValidateInstallerPayload" BeforeTargets="PrepareForBuild">
+    <Error Condition="!Exists('Resources\BloodrusherLauncher.exe')" Text="Missing installer payload: Resources\BloodrusherLauncher.exe. Run the distribution staging step before publishing the installer." />
+    <Error Condition="!Exists('Resources\BloodrusherAuthClient-0.2.0.jar')" Text="Missing installer payload: Resources\BloodrusherAuthClient-0.2.0.jar." />
+    <Error Condition="!Exists('Resources\fabric-api-0.119.2+1.21.4.jar')" Text="Missing installer payload: Resources\fabric-api-0.119.2+1.21.4.jar." />
+  </Target>
 </Project>

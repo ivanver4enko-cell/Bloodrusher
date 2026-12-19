@@ -1,140 +1,113 @@
 <Window x:Class="BloodrusherLauncher.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Bloodrusher Launcher" Height="700" Width="1080"
-        MinHeight="620" MinWidth="900" WindowStartupLocation="CenterScreen"
-        Background="#0D0F14" Foreground="#F3F4F7">
+        Title="Bloodrusher Launcher" Height="760" Width="1280"
+        MinHeight="680" MinWidth="1050" WindowStartupLocation="CenterScreen"
+        Background="#090B12" Foreground="#F4F0F1">
     <Window.Resources>
+        <LinearGradientBrush x:Key="Surface" StartPoint="0,0" EndPoint="1,1">
+            <GradientStop Color="#20202B" Offset="0"/>
+            <GradientStop Color="#11131D" Offset="1"/>
+        </LinearGradientBrush>
         <Style TargetType="TextBox">
-            <Setter Property="Background" Value="#20232D"/>
-            <Setter Property="Foreground" Value="#F3F4F7"/>
-            <Setter Property="BorderBrush" Value="#353947"/>
-            <Setter Property="CaretBrush" Value="White"/>
-            <Setter Property="Padding" Value="13,10"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Height" Value="44"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Background" Value="#171923"/><Setter Property="Foreground" Value="#FFF8F8"/>
+            <Setter Property="BorderBrush" Value="#45404B"/><Setter Property="CaretBrush" Value="#FFFFFF"/>
+            <Setter Property="Padding" Value="14,10"/><Setter Property="FontSize" Value="14"/>
+            <Setter Property="Height" Value="46"/><Setter Property="VerticalContentAlignment" Value="Center"/>
         </Style>
         <Style TargetType="PasswordBox">
-            <Setter Property="Background" Value="#20232D"/>
-            <Setter Property="Foreground" Value="#F3F4F7"/>
-            <Setter Property="BorderBrush" Value="#353947"/>
-            <Setter Property="Padding" Value="13,10"/>
-            <Setter Property="FontSize" Value="14"/>
-            <Setter Property="Height" Value="44"/>
+            <Setter Property="Background" Value="#171923"/><Setter Property="Foreground" Value="#FFF8F8"/>
+            <Setter Property="BorderBrush" Value="#45404B"/><Setter Property="Padding" Value="14,10"/>
+            <Setter Property="FontSize" Value="14"/><Setter Property="Height" Value="46"/>
         </Style>
         <Style TargetType="Button">
-            <Setter Property="Foreground" Value="White"/>
-            <Setter Property="Background" Value="#C51F3A"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Height" Value="48"/>
+            <Setter Property="Foreground" Value="White"/><Setter Property="Background" Value="#B51D39"/>
+            <Setter Property="BorderThickness" Value="0"/><Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="13"/><Setter Property="Height" Value="48"/>
             <Setter Property="Cursor" Value="Hand"/>
         </Style>
     </Window.Resources>
-
     <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="76"/>
-            <RowDefinition Height="*"/>
-            <RowDefinition Height="38"/>
-        </Grid.RowDefinitions>
-
-        <Border Grid.Row="0" Background="#151821" Padding="30,14">
-            <Grid>
-                <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="BLOODRUSHER" FontSize="24" FontWeight="ExtraBold"/>
-                    <TextBlock Text="MINECRAFT NETWORK" FontSize="9" Foreground="#8F94A4" Margin="1,2,0,0"/>
+        <Grid.RowDefinitions><RowDefinition Height="88"/><RowDefinition Height="*"/><RowDefinition Height="42"/></Grid.RowDefinitions>
+        <Border Grid.RowSpan="3" Background="#090B12"/>
+        <Border Grid.Row="0" Background="#11131D" BorderBrush="#39202B" BorderThickness="0,0,0,1">
+            <Grid Margin="42,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="42" Height="42" CornerRadius="10" Background="#321521" BorderBrush="#7E263D" BorderThickness="1">
+                        <TextBlock Text="B" FontSize="28" FontWeight="Black" Foreground="#E34A64" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="BLOODRUSHER" FontSize="22" FontWeight="ExtraBold" Foreground="#FFF4F5"/>
+                        <TextBlock Text="MINECRAFT NETWORK" FontSize="9" CharacterSpacing="180" Foreground="#A78C96" Margin="1,2,0,0"/>
+                    </StackPanel>
                 </StackPanel>
-                <TextBlock Text="LAUNCHER  •  0.3.0" HorizontalAlignment="Right"
-                           VerticalAlignment="Center" FontSize="10" Foreground="#858A99"/>
+                <TextBlock Grid.Column="2" Text="JAVA EDITION  •  1.21.4" VerticalAlignment="Center" FontSize="10" Foreground="#A88D98"/>
             </Grid>
         </Border>
-
         <Grid Grid.Row="1">
-            <Grid x:Name="AuthView" Visibility="Visible">
-                <Border Width="430" Padding="38" CornerRadius="16" Background="#171A23"
-                        HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid x:Name="AuthView" Visibility="Visible" Margin="54,36">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="0.9*"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="18,0,55,0">
+                    <TextBlock Text="ТВОЯ ИСТОРИЯ&#10;НАЧИНАЕТСЯ ЗДЕСЬ" FontSize="39" FontWeight="Black" LineHeight="48" Foreground="#FFF1F3"/>
+                    <TextBlock Text="Один аккаунт. Твои игровые профили. Мир Bloodrusher." FontSize="15" Foreground="#B5A6AD" Margin="0,18,0,0"/>
+                    <Border Height="2" Width="74" Background="#C52A48" HorizontalAlignment="Left" Margin="0,28,0,0"/>
+                    <TextBlock Text="MINECRAFT JAVA  •  FABRIC  •  BLOODRUSHER ID" FontSize="9" Foreground="#987E89" Margin="0,18,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="1" Width="430" Padding="38" CornerRadius="18" Background="{StaticResource Surface}"
+                        BorderBrush="#4A2936" BorderThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <StackPanel>
                         <TextBlock x:Name="AuthTitle" Text="С возвращением" FontSize="27" FontWeight="Bold"/>
                         <TextBlock x:Name="AuthSubtitle" Text="Войдите в Bloodrusher ID, чтобы продолжить."
-                                   Foreground="#969BA9" Margin="0,8,0,26" TextWrapping="Wrap"/>
-                        <TextBlock Text="ЛОГИН" FontSize="10" FontWeight="Bold" Foreground="#9EA3B1" Margin="0,0,0,7"/>
+                                   Foreground="#A99AA3" Margin="0,8,0,26" TextWrapping="Wrap"/>
+                        <TextBlock Text="ЛОГИН" FontSize="10" FontWeight="Bold" Foreground="#C4AAB4" Margin="0,0,0,7"/>
                         <TextBox x:Name="LoginBox" Margin="0,0,0,16" MaxLength="32"/>
-                        <TextBlock Text="ПАРОЛЬ" FontSize="10" FontWeight="Bold" Foreground="#9EA3B1" Margin="0,0,0,7"/>
+                        <TextBlock Text="ПАРОЛЬ" FontSize="10" FontWeight="Bold" Foreground="#C4AAB4" Margin="0,0,0,7"/>
                         <PasswordBox x:Name="PasswordBox" Margin="0,0,0,12" MaxLength="128"/>
-                        <TextBlock x:Name="AuthMessage" Foreground="#F07886" FontSize="12"
-                                   TextWrapping="Wrap" MinHeight="20" Margin="0,0,0,8"/>
-                        <Button x:Name="AuthActionButton" Content="ВОЙТИ" Click="AuthActionButton_Click"/>
+                        <TextBlock x:Name="AuthMessage" Foreground="#FF879B" FontSize="12" TextWrapping="Wrap" MinHeight="20" Margin="0,0,0,8"/>
+                        <Button x:Name="AuthActionButton" Content="ВОЙТИ В АККАУНТ" Click="AuthActionButton_Click"/>
                         <Button x:Name="AuthModeButton" Content="Создать аккаунт" Click="AuthModeButton_Click"
-                                Background="Transparent" Foreground="#D7A0AA" Height="36" Margin="0,8,0,0"/>
+                                Background="Transparent" Foreground="#E5A4B2" Height="38" Margin="0,8,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>
-
-            <Grid x:Name="DashboardView" Visibility="Collapsed" Margin="44,34">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="1.45*"/>
-                    <ColumnDefinition Width="0.85*"/>
-                </Grid.ColumnDefinitions>
-
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,50,0">
-                    <TextBlock Text="ИГРОВОЙ ПРОФИЛЬ" FontSize="11" FontWeight="Bold" Foreground="#9EA3B1"/>
-                    <TextBlock Text="Выбери, кем войти в мир Bloodrusher." FontSize="26"
-                               FontWeight="Bold" Margin="0,8,0,28"/>
-                    <TextBlock Text="ТЕКУЩИЙ ПРОФИЛЬ" FontSize="10" FontWeight="Bold"
-                               Foreground="#9EA3B1" Margin="0,0,0,8"/>
-                    <ComboBox x:Name="ProfilesCombo" Height="48" FontSize="16" Padding="12,8"
-                              Background="#20232D" Foreground="#F3F4F7" BorderBrush="#353947"
-                              DisplayMemberPath="Nickname" SelectedValuePath="Id"/>
-                    <TextBlock Text="СОЗДАТЬ НОВЫЙ ПРОФИЛЬ" FontSize="10" FontWeight="Bold"
-                               Foreground="#9EA3B1" Margin="0,24,0,8"/>
-                    <Grid>
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="130"/>
-                        </Grid.ColumnDefinitions>
-                        <TextBox x:Name="NewProfileBox" Grid.Column="0" MaxLength="16"
-                                 ToolTip="3–16 латинских букв, цифр или подчёркиваний"/>
-                        <Button x:Name="CreateProfileButton" Grid.Column="1" Content="СОЗДАТЬ"
-                                Margin="10,0,0,0" Background="#343947" Click="CreateProfileButton_Click"/>
+            <Grid x:Name="DashboardView" Visibility="Collapsed" Margin="54,38">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="1.45*"/><ColumnDefinition Width="0.85*"/></Grid.ColumnDefinitions>
+                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,56,0">
+                    <TextBlock Text="ПРОФИЛЬ ИГРОКА" FontSize="10" FontWeight="Bold" Foreground="#D65A73"/>
+                    <TextBlock Text="Время вернуться&#10;в Bloodrusher." FontSize="38" FontWeight="Black" LineHeight="45" Margin="0,8,0,26"/>
+                    <TextBlock Text="ТЕКУЩИЙ ПРОФИЛЬ" FontSize="10" FontWeight="Bold" Foreground="#BDA8B1" Margin="0,0,0,8"/>
+                    <ComboBox x:Name="ProfilesCombo" Height="49" FontSize="16" Padding="12,8" Background="#191B26"
+                              Foreground="#F3EDEF" BorderBrush="#4B3540" DisplayMemberPath="Nickname" SelectedValuePath="Id"/>
+                    <TextBlock Text="СОЗДАТЬ НОВЫЙ ПРОФИЛЬ" FontSize="10" FontWeight="Bold" Foreground="#BDA8B1" Margin="0,24,0,8"/>
+                    <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="136"/></Grid.ColumnDefinitions>
+                        <TextBox x:Name="NewProfileBox" Grid.Column="0" MaxLength="16" ToolTip="3–16 латинских букв, цифр или подчёркиваний"/>
+                        <Button x:Name="CreateProfileButton" Grid.Column="1" Content="СОЗДАТЬ" Margin="10,0,0,0" Background="#40303A" Click="CreateProfileButton_Click"/>
                     </Grid>
-                    <TextBlock x:Name="DashboardMessage" FontSize="12" Foreground="#E58A98"
-                               TextWrapping="Wrap" MinHeight="22" Margin="0,13,0,5"/>
-                    <Button x:Name="PlayButton" Content="ИГРАТЬ  →" Height="58" FontSize="16"
-                            Click="PlayButton_Click"/>
-                    <TextBlock x:Name="GameStatus" Text="Minecraft Java 1.21.4  •  Fabric"
-                               Foreground="#858A99" FontSize="11" Margin="0,14,0,0"/>
-                    <ProgressBar x:Name="GameProgress" Height="5" Margin="0,12,0,0"
-                                 Minimum="0" Maximum="100" Value="0" Background="#272B36"
-                                 Foreground="#C51F3A" BorderThickness="0"/>
+                    <TextBlock x:Name="DashboardMessage" FontSize="12" Foreground="#E58A98" TextWrapping="Wrap" MinHeight="22" Margin="0,13,0,5"/>
+                    <Button x:Name="PlayButton" Content="ЗАПУСТИТЬ ИГРУ     →" Height="60" FontSize="16" Click="PlayButton_Click"/>
+                    <TextBlock x:Name="GameStatus" Text="Minecraft Java 1.21.4  •  Fabric" Foreground="#A18D97" FontSize="11" Margin="0,14,0,0"/>
+                    <ProgressBar x:Name="GameProgress" Height="5" Margin="0,12,0,0" Minimum="0" Maximum="100" Value="0" Background="#29212A" Foreground="#C52A48" BorderThickness="0"/>
                 </StackPanel>
-
-                <Border Grid.Column="1" Background="#171A23" CornerRadius="16" Padding="26"
-                        VerticalAlignment="Center">
+                <Border Grid.Column="1" Background="{StaticResource Surface}" BorderBrush="#4A2936" BorderThickness="1"
+                        CornerRadius="18" Padding="28" VerticalAlignment="Center">
                     <StackPanel>
-                        <TextBlock Text="BLOODRUSHER ID" Foreground="#969BA9" FontSize="10" FontWeight="Bold"/>
-                        <TextBlock x:Name="AccountLabel" Text="account" FontSize="19"
-                                   FontWeight="SemiBold" Margin="0,6,0,24"/>
-                        <Border Height="1" Background="#303441" Margin="0,0,0,20"/>
-                        <TextBlock Text="ИГРОВОЙ СЕРВЕР" Foreground="#969BA9" FontSize="10" FontWeight="Bold"/>
-                        <TextBlock Text="Bloodrusher" FontSize="20" FontWeight="Bold" Margin="0,5,0,2"/>
-                        <TextBlock Text="5.231.75.24:25707" Foreground="#969BA9" FontSize="12"/>
-                        <TextBlock Text="1.21.4  •  Fabric" Foreground="#969BA9" FontSize="12" Margin="0,3,0,22"/>
-                        <Border Height="1" Background="#303441" Margin="0,0,0,17"/>
-                        <Button x:Name="LogoutButton" Content="ВЫЙТИ ИЗ АККАУНТА" Background="#303441"
-                                Height="42" Click="LogoutButton_Click"/>
-                        <TextBlock Text="Пароль аккаунта не используется как игровой ник."
-                                   Foreground="#777D8C" FontSize="10" TextWrapping="Wrap" Margin="0,16,0,0"/>
+                        <TextBlock Text="BLOODRUSHER ID" Foreground="#C99BA9" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock x:Name="AccountLabel" Text="account" FontSize="21" FontWeight="SemiBold" Margin="0,7,0,26"/>
+                        <Border Height="1" Background="#49313B" Margin="0,0,0,21"/>
+                        <TextBlock Text="ИГРОВОЙ СЕРВЕР" Foreground="#C99BA9" FontSize="10" FontWeight="Bold"/>
+                        <TextBlock Text="Bloodrusher" FontSize="22" FontWeight="Bold" Margin="0,6,0,3"/>
+                        <TextBlock Text="5.231.75.24:25707" Foreground="#C1ADB5" FontSize="12"/>
+                        <TextBlock Text="Minecraft 1.21.4  •  Fabric" Foreground="#C1ADB5" FontSize="12" Margin="0,4,0,24"/>
+                        <Border Height="1" Background="#49313B" Margin="0,0,0,18"/>
+                        <Button x:Name="LogoutButton" Content="ВЫЙТИ ИЗ АККАУНТА" Background="#39313A" Height="43" Click="LogoutButton_Click"/>
+                        <TextBlock Text="Игровой ник и Bloodrusher ID — разные данные." Foreground="#95838C" FontSize="10" TextWrapping="Wrap" Margin="0,16,0,0"/>
                     </StackPanel>
                 </Border>
             </Grid>
         </Grid>
-
-        <Border Grid.Row="2" Background="#151821" Padding="20,9">
-            <TextBlock Text="BLOODRUSHER ID  •  SECURE PROFILE TICKETS"
-                       FontSize="9" Foreground="#777D8C" HorizontalAlignment="Center"/>
+        <Border Grid.Row="2" Background="#11131D" BorderBrush="#39202B" BorderThickness="0,1,0,0" Padding="20,10">
+            <TextBlock Text="BLOODRUSHER NETWORK   •   SECURE PROFILE TICKETS" FontSize="9" Foreground="#927D87" HorizontalAlignment="Center"/>
         </Border>
     </Grid>
 </Window>
