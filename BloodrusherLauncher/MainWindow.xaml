@@ -18,14 +18,13 @@
             <GradientStop Color="#E44A64" Offset="0"/>
             <GradientStop Color="#8E142F" Offset="1"/>
         </LinearGradientBrush>
-        <BitmapImage x:Key="BrCardArtAtlas" UriSource="/BloodrusherLauncher;component/Assets/bloodrusher-card-art.jpg"/>
-        <CroppedBitmap x:Key="NewsSeasonArt" Source="{StaticResource BrCardArtAtlas}" SourceRect="0,0,320,180"/>
-        <CroppedBitmap x:Key="NewsGeneticsArt" Source="{StaticResource BrCardArtAtlas}" SourceRect="320,0,320,180"/>
-        <CroppedBitmap x:Key="NewsFestivalArt" Source="{StaticResource BrCardArtAtlas}" SourceRect="640,0,320,180"/>
-        <CroppedBitmap x:Key="ShopPrivilegesArt" Source="{StaticResource BrCardArtAtlas}" SourceRect="960,0,320,180"/>
-        <CroppedBitmap x:Key="ShopCurrencyArt" Source="{StaticResource BrCardArtAtlas}" SourceRect="0,180,320,180"/>
-        <CroppedBitmap x:Key="ShopKitsArt" Source="{StaticResource BrCardArtAtlas}" SourceRect="320,180,320,180"/>
-        <CroppedBitmap x:Key="ShopPassArt" Source="{StaticResource BrCardArtAtlas}" SourceRect="640,180,320,180"/>
+        <BitmapImage x:Key="NewsSeasonArt" UriSource="/BloodrusherLauncher;component/Assets/news-season.jpg"/>
+        <BitmapImage x:Key="NewsGeneticsArt" UriSource="/BloodrusherLauncher;component/Assets/news-genetics.jpg"/>
+        <BitmapImage x:Key="NewsFestivalArt" UriSource="/BloodrusherLauncher;component/Assets/news-festival.jpg"/>
+        <BitmapImage x:Key="ShopPrivilegesArt" UriSource="/BloodrusherLauncher;component/Assets/shop-privileges.jpg"/>
+        <BitmapImage x:Key="ShopCurrencyArt" UriSource="/BloodrusherLauncher;component/Assets/shop-currency.jpg"/>
+        <BitmapImage x:Key="ShopKitsArt" UriSource="/BloodrusherLauncher;component/Assets/shop-kits.jpg"/>
+        <BitmapImage x:Key="ShopPassArt" UriSource="/BloodrusherLauncher;component/Assets/shop-pass.jpg"/>
         <BitmapImage x:Key="BrNavAtlas" UriSource="/BloodrusherLauncher;component/Assets/br-nav-icons.png"/>
         <CroppedBitmap x:Key="NewsSeasonIcon" Source="{StaticResource BrNavAtlas}" SourceRect="0,0,48,48"/>
         <CroppedBitmap x:Key="NewsUpdateIcon" Source="{StaticResource BrNavAtlas}" SourceRect="48,0,48,48"/>
