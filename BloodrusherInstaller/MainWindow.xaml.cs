@@ -196,7 +196,7 @@ public partial class MainWindow : Window
         var start = new ProcessStartInfo
         {
             FileName = "powershell.exe",
-            Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script.Replace("\"", "\\\\"") + "\"",
+            ArgumentList = { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command", script },
             CreateNoWindow = true,
             UseShellExecute = false
         };
