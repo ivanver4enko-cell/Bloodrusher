@@ -257,7 +257,7 @@
                                 <Border Background="#20141D" BorderBrush="#81304B" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,7,0" MinHeight="154" ClipToBounds="True">
                                     <Grid>
                                         <Image Source="{StaticResource NewsSeasonArt}" Stretch="UniformToFill" Opacity=".72"/><Border Background="#B50D0B13"/>
-                                        <StackPanel VerticalAlignment="Bottom">
+                                        <StackPanel VerticalAlignment="Bottom" Margin="16">
                                             <TextBlock Text="СЕЗОН  /  BATTLE ROYALE" Foreground="#FF728B" FontSize="9" FontWeight="Bold"/>
                                             <TextBlock Text="Багровый рассвет" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
                                             <TextBlock Text="Новый сезон и обновлённые режимы" Foreground="#C4AEB9" FontSize="10" TextWrapping="Wrap"/>
