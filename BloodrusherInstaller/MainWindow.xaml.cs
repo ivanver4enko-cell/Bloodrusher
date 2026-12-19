@@ -53,10 +53,10 @@ public partial class MainWindow : Window
             ReviewPathText.Text = fullPath;
             DiskSpaceText.Text = GetDiskSpaceStatus(fullPath);
             WelcomeError.Text = "";
-            WelcomePanel.Visibility = Visibility.Collapsed;
-            SetupPanel.Visibility = Visibility.Visible;
-            SetupError.Text = "";
             ReviewTermsCheck.IsChecked = true;
+            SetupPanel.Visibility = Visibility.Collapsed;
+            WelcomePanel.Visibility = Visibility.Collapsed;
+            InstallButton_Click(sender, e);
         }
         catch (Exception ex)
         {
