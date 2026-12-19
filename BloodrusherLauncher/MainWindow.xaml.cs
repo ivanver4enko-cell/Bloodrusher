@@ -730,6 +730,14 @@ public partial class MainWindow : Window
         PlayButton.IsEnabled = !busy;
         LogoutButton.IsEnabled = !busy;
         RamCombo.IsEnabled = !busy;
+        RamSlider.IsEnabled = !busy;
+        LanguageCombo.IsEnabled = !busy;
+        ThemeCrimsonRadio.IsEnabled = !busy;
+        ThemeDarkRadio.IsEnabled = !busy;
+        ThemeLightRadio.IsEnabled = !busy;
+        ChooseGameFolderButton.IsEnabled = !busy;
+        ResetGameFolderButton.IsEnabled = !busy;
+        ResetAllSettingsButton.IsEnabled = !busy;
         SaveSettingsButton.IsEnabled = !busy;
         OpenGameFolderButton.IsEnabled = !busy;
     }
