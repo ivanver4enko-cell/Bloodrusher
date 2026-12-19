@@ -274,7 +274,7 @@ public partial class MainWindow : Window
             }
 
             var destination = Path.Combine(GetSkinsDirectory(), profile.Id.ToString("N") + ".png");
-            await File.CopyAsync(dialog.FileName, destination, true);
+            File.Copy(dialog.FileName, destination, true);
             ProfilePageMessage.Text = "Скин проверен и сохранён локально. На сервер он не загружен.";
         }
         catch (Exception ex)
