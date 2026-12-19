@@ -49,15 +49,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Width="54" Height="48" Background="Transparent" VerticalAlignment="Center">
-                        <Viewbox Stretch="Uniform">
-                            <Canvas Width="178" Height="136">
-                                <Path Fill="#E51F3D" Data="M89,4 L69,52 L87,39 L87,130 L91,130 L91,39 L109,52 Z"/>
-                                <Path Fill="#D91C39" Data="M61,25 L23,55 L49,62 L36,70 L87,126 L87,98 L55,66 L77,59 Z"/>
-                                <Path Fill="#F02A45" Data="M117,25 L155,55 L129,62 L142,70 L91,126 L91,98 L123,66 L101,59 Z"/>
-                                <Path Fill="#A9132D" Data="M36,70 L87,126 L87,133 L29,77 Z"/>
-                                <Path Fill="#A9132D" Data="M142,70 L91,126 L91,133 L149,77 Z"/>
-                            </Canvas>
-                        </Viewbox>
+                        <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Border>
                     <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="BLOODRUSHER" FontSize="20" FontWeight="ExtraBold" Foreground="#FFF4F6"/>
