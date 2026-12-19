@@ -195,7 +195,7 @@
                                     <Ellipse Width="480" Height="480" Fill="#B91E48" Opacity=".16" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-240,-60,0"/><Ellipse Width="260" Height="260" Fill="#294B82" Opacity=".18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,90,-150"/>
                                     <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="270" Height="270" Opacity=".12" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,45,0"/>
                                     <StackPanel VerticalAlignment="Center" Margin="48,0,0,0">
-                                        <TextBlock Text="НОВЫЙ СЕЗОН" Foreground="#FF526F" FontSize="16" FontWeight="ExtraBold" CharacterSpacing="180"/>
+                                        <TextBlock Text="НОВЫЙ СЕЗОН" Foreground="#FF526F" FontSize="16" FontWeight="ExtraBold"/>
                                         <TextBlock Text="BATTLE ROYALE" Foreground="#FFF5F7" FontSize="43" FontWeight="Black" FontStyle="Italic" Margin="0,4,0,0"/>
                                         <TextBlock Text="СЕЗОН VII — «БАГРОВЫЙ РАССВЕТ»" Foreground="#E8DCE2" FontSize="17" Margin="0,2,0,18"/>
                                         <Button Content="ПОДРОБНЕЕ  ›" Width="156" Height="42" HorizontalAlignment="Left" Background="#9F173A" BorderBrush="#FF3157" BorderThickness="1" Click="ShopNavButton_Click"/>
