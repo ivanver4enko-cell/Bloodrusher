@@ -20,14 +20,21 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         SetStage(1);
+        WelcomePanel.Visibility = Visibility.Visible;
+        SetupPanel.Visibility = Visibility.Collapsed;
+        ProgressPanel.Visibility = Visibility.Collapsed;
+        ConfigurePanel.Visibility = Visibility.Collapsed;
+        FinishPanel.Visibility = Visibility.Collapsed;
         InstallPathBox.Text = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Programs", "Bloodrusher");
+        PopulateDrives();
     }
 
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
     {
         SetStage(1);
+        if (ReviewTermsCheck.IsChecked != true) { WelcomeError.Text = "Для продолжения примите пользовательское соглашение."; return; }
         try
         {
             if (string.IsNullOrWhiteSpace(InstallPathBox.Text))
@@ -49,7 +56,7 @@ public partial class MainWindow : Window
             WelcomePanel.Visibility = Visibility.Collapsed;
             SetupPanel.Visibility = Visibility.Visible;
             SetupError.Text = "";
-            SetStage(1);
+            ReviewTermsCheck.IsChecked = true;
         }
         catch (Exception ex)
         {
@@ -62,6 +69,7 @@ public partial class MainWindow : Window
         if (_busy) return;
         SetupPanel.Visibility = Visibility.Collapsed;
         WelcomePanel.Visibility = Visibility.Visible;
+        SetStage(1);
     }
 
     private void BrowseButton_Click(object sender, RoutedEventArgs e)
@@ -130,13 +138,8 @@ public partial class MainWindow : Window
             var resources = Directory.CreateDirectory(Path.Combine(installRoot, "resources")).FullName;
             var gameRoot = Path.Combine(installRoot, "game");
             var installMarkerPath = Path.Combine(installRoot, "bloodrusher-install.json");
-            SetStage(3);
-            SetProgress("Устанавливаем основной лаунчер...", 2);
-            await ExtractResourceAsync("BloodrusherInstaller.BloodrusherLauncher.exe", _installedLauncherPath);
             var modPath = Path.Combine(resources, "BloodrusherAuthClient-0.2.0.jar");
             var fabricApiPath = Path.Combine(resources, "fabric-api-0.119.2+1.21.4.jar");
-            await ExtractResourceAsync("BloodrusherInstaller.BloodrusherAuthClient.jar", modPath);
-            await ExtractResourceAsync("BloodrusherInstaller.FabricApi.jar", fabricApiPath);
 
             using var httpClient = new HttpClient { Timeout = TimeSpan.FromMinutes(10) };
             var fabricInstaller = new FabricInstaller(httpClient);
@@ -152,12 +155,26 @@ public partial class MainWindow : Window
                     ? (double)args.ProgressedTasks / args.TotalTasks * 88.0
                     : 0;
                 SetProgress("Загружаем: " + args.Name, 7 + Math.Clamp(percent, 0, 88));
+                TasksDoneText.Text = args.ProgressedTasks.ToString();
+                TasksTotalText.Text = args.TotalTasks.ToString();
             });
 
             SetProgress("Загружаем Minecraft, библиотеки, ресурсы и Java...", 7);
             await launcher.InstallAsync(fabricVersionName);
 
-            SetProgress("Устанавливаем клиент авторизации...", 97);
+            ProgressPanel.Visibility = Visibility.Collapsed;
+            ConfigurePanel.Visibility = Visibility.Visible;
+            SetStage(3);
+            ConfigurePathText.Text = installRoot;
+            SetConfigureProgress("Распаковка файлов лаунчера...", 20);
+            await ExtractResourceAsync("BloodrusherInstaller.BloodrusherLauncher.exe", _installedLauncherPath);
+            ExtractStatus.Text = "Готово"; ExtractStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
+            var modPath = Path.Combine(resources, "BloodrusherAuthClient-0.2.0.jar");
+            var fabricApiPath = Path.Combine(resources, "fabric-api-0.119.2+1.21.4.jar");
+            await ExtractResourceAsync("BloodrusherInstaller.BloodrusherAuthClient.jar", modPath);
+            await ExtractResourceAsync("BloodrusherInstaller.FabricApi.jar", fabricApiPath);
+            ModsStatus.Text = "Готово"; ModsStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
+            SetConfigureProgress("Установка клиентских модификаций...", 55);
             var mods = Directory.CreateDirectory(Path.Combine(gameRoot, "mods")).FullName;
             await CopyFileAtomicallyAsync(modPath, Path.Combine(mods, Path.GetFileName(modPath)));
             await CopyFileAtomicallyAsync(fabricApiPath, Path.Combine(mods, Path.GetFileName(fabricApiPath)));
@@ -171,17 +188,22 @@ public partial class MainWindow : Window
                 installMarkerPath,
                 JsonSerializer.Serialize(marker, new JsonSerializerOptions { WriteIndented = true }));
 
-            if (DesktopShortcutCheck.IsChecked == true)
+            if (DesktopShortcutCheck.IsChecked == true) {
+                SetConfigureProgress("Создание ярлыка...", 75);
                 await CreateDesktopShortcutAsync(_installedLauncherPath, installRoot);
-
-            SetProgress("Готово.", 100);
-            ProgressPanel.Visibility = Visibility.Collapsed;
+                ShortcutStatus.Text = "Готово"; ShortcutStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
+            }
+            SetConfigureProgress("Финальная проверка...", 92);
+            FinalStatus.Text = "Готово"; FinalStatus.Foreground = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(130,214,156));
+            SetConfigureProgress("Настройка завершена.", 100);
+            ConfigurePanel.Visibility = Visibility.Collapsed;
             FinishPanel.Visibility = Visibility.Visible;
             SetStage(4);
         }
         catch (Exception ex)
         {
             ProgressPanel.Visibility = Visibility.Collapsed;
+            ConfigurePanel.Visibility = Visibility.Collapsed;
             SetupPanel.Visibility = Visibility.Visible;
             SetupError.Text = "Не удалось завершить установку: " + ex.Message;
         }
@@ -206,6 +228,40 @@ public partial class MainWindow : Window
             if (circles[i].Child is System.Windows.Controls.TextBlock label)
                 label.Text = complete ? "✓" : (i + 1).ToString();
         }
+    }
+
+    private void PopulateDrives()
+    {
+        DriveBox.Items.Clear();
+        foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady))
+            DriveBox.Items.Add(drive.Name.TrimEnd('\\\\') + " (" + drive.DriveType + ")");
+        var root = Path.GetPathRoot(InstallPathBox.Text);
+        var selected = DriveBox.Items.Cast<string>().FirstOrDefault(x => x.StartsWith(root ?? "?", StringComparison.OrdinalIgnoreCase));
+        if (selected is not null) DriveBox.SelectedItem = selected;
+        else if (DriveBox.Items.Count > 0) DriveBox.SelectedIndex = 0;
+        UpdateDriveSpace();
+    }
+
+    private void DriveBox_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (!IsLoaded || DriveBox.SelectedItem is not string selected) return;
+        var root = selected[..3];
+        var folder = Path.Combine(root, "Games", "Bloodrusher");
+        InstallPathBox.Text = folder;
+        UpdateDriveSpace();
+    }
+
+    private void UpdateDriveSpace()
+    {
+        try { var root = Path.GetPathRoot(Path.GetFullPath(InstallPathBox.Text)); var d = new DriveInfo(root!); DriveSpaceText.Text = $"{d.AvailableFreeSpace / 1024d / 1024d / 1024d:F1} ГБ"; }
+        catch { DriveSpaceText.Text = "Недоступно"; }
+    }
+
+    private void SetConfigureProgress(string text, double percent)
+    {
+        ProgressStatus.Text = text;
+        ConfigureBar.Value = Math.Clamp(percent, 0, 100);
+        ConfigurePercentText.Text = $"{ConfigureBar.Value:0}%";
     }
 
     private void MinimizeButton_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
@@ -234,6 +290,7 @@ public partial class MainWindow : Window
     {
         ProgressStatus.Text = text;
         ProgressBar.Value = Math.Clamp(percent, 0, 100);
+        DownloadPercentText.Text = $"{ProgressBar.Value:0}%";
     }
 
     private static async Task ExtractResourceAsync(string resourceName, string outputPath)
