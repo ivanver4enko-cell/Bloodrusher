@@ -39,6 +39,22 @@ public partial class MainWindow : Window
         Closed += (_, _) => _api.Dispose();
     }
 
+    private void Header_DragMove(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed &&
+            e.OriginalSource is not Button)
+        {
+            try { DragMove(); }
+            catch (InvalidOperationException) { }
+        }
+    }
+
+    private void MinimizeWindowButton_Click(object sender, RoutedEventArgs e)
+        => WindowState = WindowState.Minimized;
+
+    private void CloseWindowButton_Click(object sender, RoutedEventArgs e)
+        => Close();
+
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         var saved = SessionStore.Load();
@@ -177,6 +193,7 @@ public partial class MainWindow : Window
         ProfilePageCombo.ItemsSource = _profiles;
         ProfilePageCombo.SelectedItem = ProfilesCombo.SelectedItem;
         ProfileAccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
+        TopAccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
         ProfilePageMessage.Text = _profiles.Count == 0 ? "Создайте первый игровой профиль." : "";
     }
 
