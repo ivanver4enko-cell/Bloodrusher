@@ -234,7 +234,7 @@ public partial class MainWindow : Window
     {
         DriveBox.Items.Clear();
         foreach (var drive in DriveInfo.GetDrives().Where(d => d.IsReady))
-            DriveBox.Items.Add(drive.Name.TrimEnd('\\\\') + " (" + drive.DriveType + ")");
+            DriveBox.Items.Add(drive.Name + " (" + drive.DriveType + ")");
         var root = Path.GetPathRoot(InstallPathBox.Text);
         var selected = DriveBox.Items.Cast<string>().FirstOrDefault(x => x.StartsWith(root ?? "?", StringComparison.OrdinalIgnoreCase));
         if (selected is not null) DriveBox.SelectedItem = selected;
