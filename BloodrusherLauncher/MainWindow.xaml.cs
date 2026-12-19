@@ -1,4 +1,5 @@
 using System.IO;
+using System.Security.Cryptography;
 using System.Text.Json;
 using System.Windows;
 using CmlLib.Core;
@@ -250,14 +251,33 @@ public partial class MainWindow : Window
     {
         if (File.Exists(destination))
         {
-            var sourceInfo = new FileInfo(source);
-            var targetInfo = new FileInfo(destination);
-            if (sourceInfo.Length == targetInfo.Length && sourceInfo.LastWriteTimeUtc <= targetInfo.LastWriteTimeUtc)
+            await using var sourceStream = File.OpenRead(source);
+            await using var destinationStream = File.OpenRead(destination);
+            var sourceHash = await SHA256.HashDataAsync(sourceStream);
+            var destinationHash = await SHA256.HashDataAsync(destinationStream);
+
+            if (CryptographicOperations.FixedTimeEquals(sourceHash, destinationHash))
                 return;
         }
-        await using var input = File.OpenRead(source);
-        await using var output = File.Create(destination);
-        await input.CopyToAsync(output);
+
+        // Write to a temporary file first so an interrupted copy never leaves a truncated mod JAR.
+        var temporaryPath = destination + ".bloodrusher-tmp";
+        try
+        {
+            await using (var input = File.OpenRead(source))
+            await using (var output = new FileStream(temporaryPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true))
+            {
+                await input.CopyToAsync(output);
+                await output.FlushAsync();
+            }
+
+            File.Move(temporaryPath, destination, overwrite: true);
+        }
+        finally
+        {
+            if (File.Exists(temporaryPath))
+                File.Delete(temporaryPath);
+        }
     }
 
     private void SetBusy(bool busy)
