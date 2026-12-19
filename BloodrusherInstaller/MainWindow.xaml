@@ -23,8 +23,8 @@
         <Border Grid.Row="0" Background="#11131D" BorderBrush="#39202B" BorderThickness="0,0,0,1" Padding="40,14">
             <Grid>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="42" Height="42" CornerRadius="10" Background="#321521" BorderBrush="#7E263D" BorderThickness="1">
-                        <TextBlock Text="B" FontSize="28" FontWeight="Black" Foreground="#E34A64" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border Width="48" Height="48" CornerRadius="10" Background="#24141D" BorderBrush="#7E263D" BorderThickness="1" Padding="5">
+                        <Image Source="/BloodrusherInstaller;component/Assets/bloodrusher-emblem.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Border>
                     <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="BLOODRUSHER" FontSize="22" FontWeight="ExtraBold"/>
