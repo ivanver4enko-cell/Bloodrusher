@@ -418,6 +418,9 @@ public partial class MainWindow : Window
         ProfilesCombo.IsEnabled = !busy;
         PlayButton.IsEnabled = !busy;
         LogoutButton.IsEnabled = !busy;
+        RamCombo.IsEnabled = !busy;
+        SaveSettingsButton.IsEnabled = !busy;
+        OpenGameFolderButton.IsEnabled = !busy;
     }
 
     private sealed class LauncherSettings

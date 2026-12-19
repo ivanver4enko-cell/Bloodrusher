@@ -222,9 +222,9 @@
                             <Border Height="1" Background="#49313B" Margin="0,22,0,18"/>
                             <TextBlock Text="ПАПКА ИГРЫ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
                             <TextBlock x:Name="GameFolderLabel" Text="Путь к игровым файлам" Foreground="#B9AAB1" FontSize="11" TextWrapping="Wrap" Margin="0,7,0,12"/>
-                            <Button Content="ОТКРЫТЬ ПАПКУ ИГРЫ" Width="220" HorizontalAlignment="Left" Background="#40303A" Click="OpenGameFolderButton_Click"/>
+                            <Button x:Name="OpenGameFolderButton" Content="ОТКРЫТЬ ПАПКУ ИГРЫ" Width="220" HorizontalAlignment="Left" Background="#40303A" Click="OpenGameFolderButton_Click"/>
                             <TextBlock x:Name="SettingsMessage" Foreground="#9AD6A8" FontSize="11" TextWrapping="Wrap" Margin="0,16,0,0"/>
-                            <Button Content="СОХРАНИТЬ НАСТРОЙКИ" Width="240" HorizontalAlignment="Left" Height="50" Margin="0,20,0,0" Click="SaveSettingsButton_Click"/>
+                            <Button x:Name="SaveSettingsButton" Content="СОХРАНИТЬ НАСТРОЙКИ" Width="240" HorizontalAlignment="Left" Height="50" Margin="0,20,0,0" Click="SaveSettingsButton_Click"/>
                         </StackPanel>
                     </Border>
                 </StackPanel>
