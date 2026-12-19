@@ -261,19 +261,27 @@ public partial class MainWindow : Window
     {
         if (_busy) return;
         SetBusy(true);
-        try { await _api.LogoutAsync(); } catch { }
-        _token = null;
-        _savedLogin = null;
-        _api.AccessToken = null;
-        SessionStore.Clear();
-        _profiles.Clear();
-        ProfilesCombo.ItemsSource = null;
-        LoginBox.Clear();
-        PasswordBox.Clear();
-        _registerMode = false;
-        SetAuthMode();
-        ShowAuth();
-        SetBusy(false);
+        try
+        {
+            try { await _api.LogoutAsync(); } catch { /* Local logout must work during an API outage. */ }
+            _token = null;
+            _savedLogin = null;
+            _api.AccessToken = null;
+            SessionStore.Clear();
+            _profiles.Clear();
+            ProfilesCombo.ItemsSource = null;
+            LoginBox.Clear();
+            PasswordBox.Clear();
+            _registerMode = false;
+            SetAuthMode();
+            ShowAuth();
+        }
+        catch (Exception ex)
+        {
+            DashboardMessage.Text = "Не удалось очистить локальную сессию: " + ex.Message;
+            DashboardMessage.Foreground = System.Windows.Media.Brushes.Salmon;
+        }
+        finally { SetBusy(false); }
     }
 
     private async void PlayButton_Click(object sender, RoutedEventArgs e)
@@ -400,6 +408,12 @@ public partial class MainWindow : Window
         _busy = busy;
         AuthActionButton.IsEnabled = !busy;
         AuthModeButton.IsEnabled = !busy;
+        LoginBox.IsEnabled = !busy;
+        PasswordBox.IsEnabled = !busy;
+        HomeNavButton.IsEnabled = !busy;
+        ProfilesNavButton.IsEnabled = !busy;
+        SettingsNavButton.IsEnabled = !busy;
+        NewProfileBox.IsEnabled = !busy;
         CreateProfileButton.IsEnabled = !busy;
         ProfilesCombo.IsEnabled = !busy;
         PlayButton.IsEnabled = !busy;
