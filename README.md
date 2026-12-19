@@ -29,7 +29,7 @@ Passwords are hashed with PBKDF2-HMAC-SHA256 using a separate random salt per ac
 
 ## Server installation
 
-1. Put `BloodrusherAuthPlugin-0.3.0.jar` into the Paper server's `plugins/` directory.
+1. Put `BloodrusherAuthPlugin-0.3.1.jar` into the Paper server's `plugins/` directory.
 2. Start Paper once so the plugin creates its configuration and SQLite database.
 3. Open `plugins/BloodrusherAuth/config.yml` and set `api.port` to the HTTP port allocated to this server in the hosting panel. The default is `25998`.
 4. Restart Paper and check the console for the message that the Bloodrusher ID API is listening.
