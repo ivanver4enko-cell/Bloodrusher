@@ -294,7 +294,7 @@
                         <Grid Margin="0,0,0,18">
                             <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                             <StackPanel>
-                                <TextBlock Text="LAUNCHER CONTROL  /  ПАРАМЕТРЫ" Foreground="#FF718A" FontSize="10" FontWeight="Bold" CharacterSpacing="90"/>
+                                <TextBlock Text="LAUNCHER CONTROL  /  ПАРАМЕТРЫ" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/>
                                 <TextBlock Text="Настройки" FontSize="34" FontWeight="Black" Margin="0,5,0,2"/>
                                 <TextBlock Text="Настрой клиент под свою систему и стиль игры." Foreground="#B8A7B0" FontSize="12"/>
                             </StackPanel>
@@ -435,7 +435,7 @@
                 <Grid Margin="0,0,0,16">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <StackPanel>
-                        <TextBlock Text="BLOODRUSHER NETWORK  /  MARKET" Foreground="#FF718A" FontSize="10" FontWeight="Bold" CharacterSpacing="90"/>
+                        <TextBlock Text="BLOODRUSHER NETWORK  /  MARKET" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/>
                         <TextBlock Text="Магазин" FontSize="34" FontWeight="Black" Margin="0,5,0,2"/>
                         <TextBlock Text="Выбирай улучшения, валюту и сезонные награды." Foreground="#B8A7B0" FontSize="12"/>
                     </StackPanel>
