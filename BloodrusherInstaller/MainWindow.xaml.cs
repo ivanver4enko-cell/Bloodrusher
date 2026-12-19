@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        SetStage(1);
         InstallPathBox.Text = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
             "Programs", "Bloodrusher");
@@ -26,6 +27,7 @@ public partial class MainWindow : Window
 
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
     {
+        SetStage(1);
         try
         {
             if (string.IsNullOrWhiteSpace(InstallPathBox.Text))
@@ -47,6 +49,7 @@ public partial class MainWindow : Window
             WelcomePanel.Visibility = Visibility.Collapsed;
             SetupPanel.Visibility = Visibility.Visible;
             SetupError.Text = "";
+            SetStage(1);
         }
         catch (Exception ex)
         {
@@ -103,6 +106,7 @@ public partial class MainWindow : Window
         SetupPanel.Visibility = Visibility.Collapsed;
         ProgressPanel.Visibility = Visibility.Visible;
         ProgressBar.Value = 0;
+        SetStage(2);
 
         try
         {
@@ -126,6 +130,7 @@ public partial class MainWindow : Window
             var resources = Directory.CreateDirectory(Path.Combine(installRoot, "resources")).FullName;
             var gameRoot = Path.Combine(installRoot, "game");
             var installMarkerPath = Path.Combine(installRoot, "bloodrusher-install.json");
+            SetStage(3);
             SetProgress("Устанавливаем основной лаунчер...", 2);
             await ExtractResourceAsync("BloodrusherInstaller.BloodrusherLauncher.exe", _installedLauncherPath);
             var modPath = Path.Combine(resources, "BloodrusherAuthClient-0.2.0.jar");
@@ -172,6 +177,7 @@ public partial class MainWindow : Window
             SetProgress("Готово.", 100);
             ProgressPanel.Visibility = Visibility.Collapsed;
             FinishPanel.Visibility = Visibility.Visible;
+            SetStage(4);
         }
         catch (Exception ex)
         {
@@ -185,6 +191,25 @@ public partial class MainWindow : Window
             _busy = false;
         }
     }
+
+    private void SetStage(int stage)
+    {
+        var circles = new[] { Stage1Circle, Stage2Circle, Stage3Circle, Stage4Circle };
+        for (int i = 0; i < circles.Length; i++)
+        {
+            bool active = i + 1 == stage;
+            bool complete = i + 1 < stage;
+            circles[i].Background = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(active ? "#FFB51D3B" : complete ? "#FF28543C" : "#FF24212B"));
+            circles[i].BorderBrush = new System.Windows.Media.SolidColorBrush(
+                (System.Windows.Media.Color)System.Windows.Media.ColorConverter.ConvertFromString(active ? "#FFFF8197" : complete ? "#FF68B987" : "#FF765061"));
+            if (circles[i].Child is System.Windows.Controls.TextBlock label)
+                label.Text = complete ? "✓" : (i + 1).ToString();
+        }
+    }
+
+    private void MinimizeButton_Click(object sender, RoutedEventArgs e) => WindowState = WindowState.Minimized;
+    private void CloseButton_Click(object sender, RoutedEventArgs e) => Close();
 
     private static string GetDiskSpaceStatus(string installPath)
     {
