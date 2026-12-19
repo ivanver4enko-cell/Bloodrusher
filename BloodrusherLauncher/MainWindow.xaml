@@ -137,7 +137,8 @@
                             <Border Background="#321622" CornerRadius="9" Padding="12,11">
                                 <Button x:Name="HomeNavButton" Content="◈   Главная" Background="Transparent" Foreground="#F4B5C2" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Click="HomeNavButton_Click"/>
                             </Border>
-                            <Button x:Name="ProfilesNavButton" Content="▣   Игровые профили" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,8,0,0" Click="ProfilesNavButton_Click"/>
+                            <Button x:Name="ProfilesNavButton" Content="♙   Профиль" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,8,0,0" Click="ProfilesNavButton_Click"/>
+                            <Button x:Name="ShopNavButton" Content="🛒   Магазин" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,4,0,0" Click="ShopNavButton_Click"/>
                             <Button x:Name="SettingsNavButton" Content="⚙   Настройки" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,4,0,0" Click="SettingsNavButton_Click"/>
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Bottom">
@@ -230,6 +231,83 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
+            </Grid>
+            <Grid x:Name="ProfilePage" Grid.Column="1" Margin="24,0,0,0" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="BLOODRUSHER ID  /  ПРОФИЛЬ" Foreground="#D65A73" FontSize="9" FontWeight="Bold"/>
+                    <TextBlock Text="Твой игровой профиль" FontSize="29" FontWeight="Black" Margin="0,5,0,0"/>
+                    <TextBlock Text="Управление игровыми никами и локальными файлами скинов." Foreground="#A99AA3" FontSize="12" Margin="0,5,0,18"/>
+                </StackPanel>
+                <Grid Grid.Row="1">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="0.85*"/></Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="17" Padding="22" Margin="0,0,14,0">
+                        <StackPanel>
+                            <TextBlock Text="АКТИВНЫЙ ИГРОВОЙ НИК" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
+                            <ComboBox x:Name="ProfilePageCombo" Height="46" Margin="0,9,0,14" DisplayMemberPath="Nickname" SelectedValuePath="Id" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540" SelectionChanged="ProfilePageCombo_SelectionChanged"/>
+                            <TextBlock Text="СОЗДАТЬ НОВЫЙ ПРОФИЛЬ" Foreground="#BBA7B0" FontSize="9" FontWeight="Bold" Margin="0,8,0,8"/>
+                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="120"/></Grid.ColumnDefinitions>
+                                <TextBox x:Name="ProfileNewNicknameBox" MaxLength="16" ToolTip="3–16 латинских букв, цифр или подчёркиваний"/>
+                                <Button Grid.Column="1" Content="СОЗДАТЬ" Margin="8,0,0,0" Background="#40303A" Click="ProfileCreateButton_Click"/>
+                            </Grid>
+                            <TextBlock x:Name="ProfilePageMessage" Foreground="#E58A98" FontSize="11" MinHeight="30" TextWrapping="Wrap" Margin="0,12,0,6"/>
+                            <WrapPanel>
+                                <Button Content="ОБНОВИТЬ СПИСОК" Width="165" Background="#40303A" Margin="0,0,8,8" Click="RefreshProfilesButton_Click"/>
+                                <Button Content="СКОПИРОВАТЬ ID" Width="145" Background="#40303A" Margin="0,0,0,8" Click="CopyProfileIdButton_Click"/>
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="1" Background="#17151D" BorderBrush="#56303E" BorderThickness="1" CornerRadius="17" Padding="20">
+                        <StackPanel>
+                            <TextBlock Text="BLOODRUSHER ID" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
+                            <TextBlock x:Name="ProfileAccountLabel" Text="—" FontSize="20" FontWeight="Bold" Margin="0,7,0,14"/>
+                            <Border Height="1" Background="#49313B" Margin="0,0,0,13"/>
+                            <TextBlock Text="СТАТИСТИКА" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
+                            <TextBlock Text="Время в игре     —" Foreground="#C1ADB5" Margin="0,9,0,0"/>
+                            <TextBlock Text="Победы              —" Foreground="#C1ADB5" Margin="0,7,0,0"/>
+                            <TextBlock Text="Убийства           —" Foreground="#C1ADB5" Margin="0,7,0,0"/>
+                            <TextBlock Text="Статистика появится после подключения игрового API." Foreground="#95838C" FontSize="9" TextWrapping="Wrap" Margin="0,9,0,14"/>
+                            <Border Height="1" Background="#49313B" Margin="0,0,0,13"/>
+                            <TextBlock Text="ЛОКАЛЬНЫЙ СКИН" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
+                            <TextBlock Text="PNG-файл хранится на этом компьютере; загрузка скина в аккаунт пока не поддерживается сервером." Foreground="#95838C" FontSize="9" TextWrapping="Wrap" Margin="0,7,0,10"/>
+                            <Button Content="ВЫБРАТЬ PNG СКИН" Background="#40303A" Height="40" Click="ImportSkinButton_Click"/>
+                            <Button Content="ОТКРЫТЬ ПАПКУ СКИНОВ" Background="#40303A" Height="40" Margin="0,7,0,0" Click="OpenSkinsFolderButton_Click"/>
+                            <Button Content="СБРОСИТЬ ЛОКАЛЬНЫЙ СКИН" Background="#542333" Height="40" Margin="0,7,0,0" Click="ResetSkinButton_Click"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+            <Grid x:Name="ShopPage" Grid.Column="1" Margin="24,0,0,0" Visibility="Collapsed">
+                <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                <StackPanel>
+                    <TextBlock Text="BLOODRUSHER NETWORK" Foreground="#D65A73" FontSize="9" FontWeight="Bold"/>
+                    <TextBlock Text="Магазин" FontSize="29" FontWeight="Black" Margin="0,5,0,0"/>
+                    <TextBlock Text="Привилегии, игровая валюта и наборы." Foreground="#A99AA3" FontSize="12" Margin="0,5,0,16"/>
+                </StackPanel>
+                <WrapPanel Grid.Row="1" Margin="0,0,0,14">
+                    <Button Content="ВСЕ РАЗДЕЛЫ" Width="130" Height="38" Margin="0,0,8,0" Background="{StaticResource RedBrush}" Click="ShopAllButton_Click"/>
+                    <Button Content="ПРИВИЛЕГИИ" Width="125" Height="38" Margin="0,0,8,0" Background="#40303A" Click="ShopPrivilegesButton_Click"/>
+                    <Button Content="ВАЛЮТА" Width="100" Height="38" Margin="0,0,8,0" Background="#40303A" Click="ShopCurrencyButton_Click"/>
+                    <Button Content="НАБОРЫ" Width="100" Height="38" Margin="0,0,8,0" Background="#40303A" Click="ShopKitsButton_Click"/>
+                    <Button Content="БОЕВОЙ ПРОПУСК" Width="155" Height="38" Background="#40303A" Click="ShopPassButton_Click"/>
+                </WrapPanel>
+                <Grid Grid.Row="2">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Border x:Name="ShopPrivilegeCard" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="18" Margin="0,0,8,8">
+                        <StackPanel><TextBlock Text="ПРИВИЛЕГИИ" Foreground="#E66C84" FontSize="9" FontWeight="Bold"/><TextBlock Text="Особые возможности" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Уникальные возможности и расширенные права на сервере." Foreground="#B9AAB1" TextWrapping="Wrap"/><Button Content="ПОДРОБНЕЕ" Height="38" Width="130" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#40303A" Click="ShopDetailsButton_Click"/></StackPanel>
+                    </Border>
+                    <Border x:Name="ShopCurrencyCard" Grid.Column="1" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="18" Margin="8,0,0,8">
+                        <StackPanel><TextBlock Text="ИГРОВАЯ ВАЛЮТА" Foreground="#E66C84" FontSize="9" FontWeight="Bold"/><TextBlock Text="Монеты Bloodrusher" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Внутриигровая валюта для покупок и улучшений." Foreground="#B9AAB1" TextWrapping="Wrap"/><Button Content="ПОДРОБНЕЕ" Height="38" Width="130" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#40303A" Click="ShopDetailsButton_Click"/></StackPanel>
+                    </Border>
+                    <Border x:Name="ShopKitsCard" Grid.Row="1" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="18" Margin="0,8,8,0">
+                        <StackPanel><TextBlock Text="НАБОРЫ" Foreground="#E66C84" FontSize="9" FontWeight="Bold"/><TextBlock Text="Стартовые комплекты" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Комплекты предметов и бонусов для игры." Foreground="#B9AAB1" TextWrapping="Wrap"/><Button Content="ПОДРОБНЕЕ" Height="38" Width="130" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#40303A" Click="ShopDetailsButton_Click"/></StackPanel>
+                    </Border>
+                    <Border x:Name="ShopPassCard" Grid.Row="1" Grid.Column="1" Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="15" Padding="18" Margin="8,8,0,0">
+                        <StackPanel><TextBlock Text="БОЕВОЙ ПРОПУСК" Foreground="#E66C84" FontSize="9" FontWeight="Bold"/><TextBlock Text="Сезонные награды" FontSize="19" FontWeight="Bold" Margin="0,7,0,5"/><TextBlock Text="Сезонные задания и награды за прогресс." Foreground="#B9AAB1" TextWrapping="Wrap"/><Button Content="ПОДРОБНЕЕ" Height="38" Width="130" HorizontalAlignment="Left" Margin="0,12,0,0" Background="#40303A" Click="ShopDetailsButton_Click"/></StackPanel>
+                    </Border>
+                    <TextBlock x:Name="ShopMessage" Grid.Row="1" Grid.ColumnSpan="2" VerticalAlignment="Bottom" Foreground="#E6A0A9" FontSize="10" TextWrapping="Wrap" Margin="12,0,12,8" IsHitTestVisible="False"/>
+                </Grid>
             </Grid>
         </Grid>
         <Border Grid.Row="2" Background="#10111A" BorderBrush="#30202A" BorderThickness="0,1,0,0" Padding="16,7">

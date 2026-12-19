@@ -120,30 +120,171 @@ public partial class MainWindow : Window
     [return: MarshalAs(UnmanagedType.Bool)]
     private static extern bool GlobalMemoryStatusEx(ref MemoryStatusEx buffer);
 
+    private void HideContentPages()
+    {
+        HomePage.Visibility = Visibility.Collapsed;
+        ProfilePage.Visibility = Visibility.Collapsed;
+        ShopPage.Visibility = Visibility.Collapsed;
+        SettingsPage.Visibility = Visibility.Collapsed;
+        HomeNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
+        ProfilesNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
+        ShopNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
+        SettingsNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
+    }
+
     private void ShowHomePage()
     {
+        HideContentPages();
         HomePage.Visibility = Visibility.Visible;
-        SettingsPage.Visibility = Visibility.Collapsed;
         HomeNavButton.Foreground = System.Windows.Media.Brushes.White;
-        ProfilesNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
-        SettingsNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
     }
 
     private void HomeNavButton_Click(object sender, RoutedEventArgs e) => ShowHomePage();
 
     private void ProfilesNavButton_Click(object sender, RoutedEventArgs e)
     {
-        ShowHomePage();
-        ProfilesCombo.Focus();
-        ProfilesCombo.IsDropDownOpen = true;
+        HideContentPages();
+        ProfilePage.Visibility = Visibility.Visible;
+        ProfilesNavButton.Foreground = System.Windows.Media.Brushes.White;
+        ProfilePageCombo.ItemsSource = _profiles;
+        ProfilePageCombo.SelectedItem = ProfilesCombo.SelectedItem;
+        ProfileAccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
+        ProfilePageMessage.Text = _profiles.Count == 0 ? "Создайте первый игровой профиль." : "";
+    }
+
+    private void ShopNavButton_Click(object sender, RoutedEventArgs e)
+    {
+        HideContentPages();
+        ShopPage.Visibility = Visibility.Visible;
+        ShopNavButton.Foreground = System.Windows.Media.Brushes.White;
+        ShopMessage.Text = "Каталог отображает разделы из макета. Серверный каталог и оплата пока не подключены.";
+    }
+
+    private void ProfilePageCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (ProfilePageCombo.SelectedItem is PlayerProfile selected && ProfilesCombo is not null)
+            ProfilesCombo.SelectedItem = selected;
+    }
+
+    private async void ProfileCreateButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        var nickname = ProfileNewNicknameBox.Text.Trim();
+        SetBusy(true);
+        try
+        {
+            var profile = await _api.CreateProfileAsync(nickname);
+            _profiles.Add(profile);
+            RefreshProfileBindings(profile);
+            ProfileNewNicknameBox.Clear();
+            ProfilePageMessage.Text = $"Профиль {profile.Nickname} создан.";
+        }
+        catch (Exception ex) { ProfilePageMessage.Text = ex.Message; }
+        finally { SetBusy(false); }
+    }
+
+    private async void RefreshProfilesButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        SetBusy(true);
+        try
+        {
+            var selectedId = (ProfilesCombo.SelectedItem as PlayerProfile)?.Id;
+            _profiles = await _api.GetProfilesAsync();
+            var selected = _profiles.FirstOrDefault(p => p.Id == selectedId) ?? _profiles.FirstOrDefault();
+            RefreshProfileBindings(selected);
+            ProfilePageMessage.Text = $"Список обновлён. Профилей: {_profiles.Count}.";
+        }
+        catch (Exception ex) { ProfilePageMessage.Text = "Не удалось обновить список: " + ex.Message; }
+        finally { SetBusy(false); }
+    }
+
+    private void RefreshProfileBindings(PlayerProfile? selected)
+    {
+        ProfilesCombo.ItemsSource = null;
+        ProfilesCombo.ItemsSource = _profiles;
+        ProfilePageCombo.ItemsSource = null;
+        ProfilePageCombo.ItemsSource = _profiles;
+        if (selected is not null)
+        {
+            ProfilesCombo.SelectedItem = selected;
+            ProfilePageCombo.SelectedItem = selected;
+        }
+    }
+
+    private void CopyProfileIdButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfilePageCombo.SelectedItem is not PlayerProfile profile)
+        {
+            ProfilePageMessage.Text = "Сначала выберите игровой профиль.";
+            return;
+        }
+        Clipboard.SetText(profile.Id.ToString());
+        ProfilePageMessage.Text = "ID профиля скопирован.";
+    }
+
+    private string GetSkinsDirectory()
+    {
+        var path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Bloodrusher", "skins");
+        Directory.CreateDirectory(path);
+        return path;
+    }
+
+    private void ImportSkinButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfilePageCombo.SelectedItem is not PlayerProfile profile)
+        {
+            ProfilePageMessage.Text = "Сначала выберите игровой профиль.";
+            return;
+        }
+        var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "PNG skin (*.png)|*.png", Title = "Выберите PNG-файл скина" };
+        if (dialog.ShowDialog(this) != true) return;
+        var destination = Path.Combine(GetSkinsDirectory(), profile.Id.ToString("N") + ".png");
+        File.Copy(dialog.FileName, destination, true);
+        ProfilePageMessage.Text = "Локальный PNG сохранён. На сервер он не загружен.";
+    }
+
+    private void OpenSkinsFolderButton_Click(object sender, RoutedEventArgs e)
+    {
+        Process.Start(new ProcessStartInfo("explorer.exe", GetSkinsDirectory()) { UseShellExecute = true });
+    }
+
+    private void ResetSkinButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (ProfilePageCombo.SelectedItem is not PlayerProfile profile)
+        {
+            ProfilePageMessage.Text = "Сначала выберите игровой профиль.";
+            return;
+        }
+        var path = Path.Combine(GetSkinsDirectory(), profile.Id.ToString("N") + ".png");
+        if (File.Exists(path)) File.Delete(path);
+        ProfilePageMessage.Text = "Локальный скин удалён. Серверный скин не изменён.";
+    }
+
+    private void ShopAllButton_Click(object sender, RoutedEventArgs e) => SetShopCategory(null);
+    private void ShopPrivilegesButton_Click(object sender, RoutedEventArgs e) => SetShopCategory(ShopPrivilegeCard);
+    private void ShopCurrencyButton_Click(object sender, RoutedEventArgs e) => SetShopCategory(ShopCurrencyCard);
+    private void ShopKitsButton_Click(object sender, RoutedEventArgs e) => SetShopCategory(ShopKitsCard);
+    private void ShopPassButton_Click(object sender, RoutedEventArgs e) => SetShopCategory(ShopPassCard);
+
+    private void SetShopCategory(Border? selected)
+    {
+        ShopPrivilegeCard.Visibility = selected is null || selected == ShopPrivilegeCard ? Visibility.Visible : Visibility.Collapsed;
+        ShopCurrencyCard.Visibility = selected is null || selected == ShopCurrencyCard ? Visibility.Visible : Visibility.Collapsed;
+        ShopKitsCard.Visibility = selected is null || selected == ShopKitsCard ? Visibility.Visible : Visibility.Collapsed;
+        ShopPassCard.Visibility = selected is null || selected == ShopPassCard ? Visibility.Visible : Visibility.Collapsed;
+        ShopMessage.Text = "Покупки не выполняются: в текущем API отсутствуют каталог, корзина и платёжные методы.";
+    }
+
+    private void ShopDetailsButton_Click(object sender, RoutedEventArgs e)
+    {
+        ShopMessage.Text = "Карточка раздела выбрана. Для подробностей и покупки требуется подключить серверный API магазина.";
     }
 
     private void SettingsNavButton_Click(object sender, RoutedEventArgs e)
     {
-        HomePage.Visibility = Visibility.Collapsed;
+        HideContentPages();
         SettingsPage.Visibility = Visibility.Visible;
-        HomeNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
-        ProfilesNavButton.Foreground = System.Windows.Media.Brushes.LightGray;
         SettingsNavButton.Foreground = System.Windows.Media.Brushes.White;
         SettingsMessage.Text = "";
     }
@@ -442,9 +583,15 @@ public partial class MainWindow : Window
         PasswordBox.IsEnabled = !busy;
         HomeNavButton.IsEnabled = !busy;
         ProfilesNavButton.IsEnabled = !busy;
+        ShopNavButton.IsEnabled = !busy;
         SettingsNavButton.IsEnabled = !busy;
+        ProfilePageCombo.IsEnabled = !busy;
+        ProfileNewNicknameBox.IsEnabled = !busy;
         NewProfileBox.IsEnabled = !busy;
         CreateProfileButton.IsEnabled = !busy;
+        ProfilePageCombo.IsEnabled = !busy;
+        ProfileCreateButton.IsEnabled = !busy;
+        RefreshProfilesButton.IsEnabled = !busy;
         ProfilesCombo.IsEnabled = !busy;
         PlayButton.IsEnabled = !busy;
         LogoutButton.IsEnabled = !busy;
