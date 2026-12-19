@@ -133,10 +133,10 @@
                         <StackPanel DockPanel.Dock="Top">
                             <TextBlock Text="МЕНЮ" Foreground="#8E7C85" FontSize="9" FontWeight="Bold" Margin="4,7,0,18"/>
                             <Border Background="#321622" CornerRadius="9" Padding="12,11">
-                                <TextBlock Text="◈   Главная" Foreground="#F4B5C2" FontSize="12" FontWeight="Bold"/>
+                                <Button x:Name="HomeNavButton" Content="◈   Главная" Background="Transparent" Foreground="#F4B5C2" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Click="HomeNavButton_Click"/>
                             </Border>
-                            <TextBlock Text="▣   Игровые профили" Foreground="#B9AAB1" FontSize="11" Margin="12,18,0,0"/>
-                            <TextBlock Text="⚙   Настройки" Foreground="#B9AAB1" FontSize="11" Margin="12,18,0,0"/>
+                            <Button x:Name="ProfilesNavButton" Content="▣   Игровые профили" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,8,0,0" Click="ProfilesNavButton_Click"/>
+                            <Button x:Name="SettingsNavButton" Content="⚙   Настройки" Background="Transparent" Foreground="#B9AAB1" Height="38" HorizontalContentAlignment="Left" Padding="10,0" Margin="0,4,0,0" Click="SettingsNavButton_Click"/>
                         </StackPanel>
                         <StackPanel DockPanel.Dock="Bottom">
                             <Border Height="1" Background="#382832" Margin="0,0,0,14"/>
@@ -146,7 +146,7 @@
                         </StackPanel>
                     </DockPanel>
                 </Border>
-                <Grid Grid.Column="1" Margin="24,0,0,0">
+                <Grid x:Name="HomePage" Grid.Column="1" Margin="24,0,0,0">
                     <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                     <Grid>
                         <StackPanel>
@@ -207,6 +207,27 @@
                         </StackPanel>
                     </Grid>
                 </Grid>
+            </Grid>
+            <Grid x:Name="SettingsPage" Grid.Column="1" Margin="24,0,0,0" Visibility="Collapsed">
+                <StackPanel>
+                    <TextBlock Text="НАСТРОЙКИ КЛИЕНТА" Foreground="#D65A73" FontSize="9" FontWeight="Bold"/>
+                    <TextBlock Text="Настрой Bloodrusher под себя" FontSize="29" FontWeight="Black" Margin="0,5,0,0"/>
+                    <TextBlock Text="Параметры сохраняются на этом компьютере." Foreground="#A99AA3" FontSize="12" Margin="0,5,0,22"/>
+                    <Border Background="{StaticResource PanelBrush}" BorderBrush="#49303A" BorderThickness="1" CornerRadius="17" Padding="24" MaxWidth="720" HorizontalAlignment="Left">
+                        <StackPanel>
+                            <TextBlock Text="ПАМЯТЬ JAVA" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
+                            <TextBlock Text="Максимальный объём оперативной памяти для Minecraft." Foreground="#B9AAB1" FontSize="12" Margin="0,6,0,14"/>
+                            <ComboBox x:Name="RamCombo" Width="220" Height="44" HorizontalAlignment="Left" Background="#191B26" Foreground="#F3EDEF" BorderBrush="#4B3540"/>
+                            <TextBlock Text="Рекомендуется оставить системе не менее двух гигабайт свободной памяти." Foreground="#95838C" FontSize="10" TextWrapping="Wrap" Margin="0,10,0,0"/>
+                            <Border Height="1" Background="#49313B" Margin="0,22,0,18"/>
+                            <TextBlock Text="ПАПКА ИГРЫ" Foreground="#D98A9B" FontSize="9" FontWeight="Bold"/>
+                            <TextBlock x:Name="GameFolderLabel" Text="Путь к игровым файлам" Foreground="#B9AAB1" FontSize="11" TextWrapping="Wrap" Margin="0,7,0,12"/>
+                            <Button Content="ОТКРЫТЬ ПАПКУ ИГРЫ" Width="220" HorizontalAlignment="Left" Background="#40303A" Click="OpenGameFolderButton_Click"/>
+                            <TextBlock x:Name="SettingsMessage" Foreground="#9AD6A8" FontSize="11" TextWrapping="Wrap" Margin="0,16,0,0"/>
+                            <Button Content="СОХРАНИТЬ НАСТРОЙКИ" Width="240" HorizontalAlignment="Left" Height="50" Margin="0,20,0,0" Click="SaveSettingsButton_Click"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </Grid>
         </Grid>
         <Border Grid.Row="2" Background="#10111A" BorderBrush="#30202A" BorderThickness="0,1,0,0" Padding="16,7">
