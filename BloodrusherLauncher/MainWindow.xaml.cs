@@ -41,8 +41,15 @@ public partial class MainWindow : Window
 
     private void Header_DragMove(object sender, System.Windows.Input.MouseButtonEventArgs e)
     {
-        if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed &&
-            e.OriginalSource is not Button)
+        var source = e.OriginalSource as System.Windows.DependencyObject;
+        while (source is not null)
+        {
+            if (source is Button)
+                return;
+            source = System.Windows.Media.VisualTreeHelper.GetParent(source);
+        }
+
+        if (e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
         {
             try { DragMove(); }
             catch (InvalidOperationException) { }
