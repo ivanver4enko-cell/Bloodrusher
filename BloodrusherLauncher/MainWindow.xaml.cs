@@ -585,7 +585,6 @@ public partial class MainWindow : Window
         ProfilesNavButton.IsEnabled = !busy;
         ShopNavButton.IsEnabled = !busy;
         SettingsNavButton.IsEnabled = !busy;
-        ProfilePageCombo.IsEnabled = !busy;
         ProfileNewNicknameBox.IsEnabled = !busy;
         NewProfileBox.IsEnabled = !busy;
         CreateProfileButton.IsEnabled = !busy;
