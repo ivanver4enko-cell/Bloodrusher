@@ -348,5 +348,6 @@
             <Grid><TextBlock Text="BLOODRUSHER NETWORK" FontSize="8" Foreground="#806F78" HorizontalAlignment="Left"/>
                 <TextBlock Text="SECURE PROFILE TICKETS  •  JAVA EDITION" FontSize="8" Foreground="#806F78" HorizontalAlignment="Right"/></Grid>
         </Border>
+        </Grid>
     </Grid>
 </Window>
