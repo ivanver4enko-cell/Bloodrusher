@@ -5,6 +5,7 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media.Imaging;
 using CmlLib.Core;
 using CmlLib.Core.Auth;
 using CmlLib.Core.ProcessBuilder;
@@ -256,9 +257,30 @@ public partial class MainWindow : Window
         }
         var dialog = new Microsoft.Win32.OpenFileDialog { Filter = "PNG skin (*.png)|*.png", Title = "Выберите PNG-файл скина" };
         if (dialog.ShowDialog(this) != true) return;
-        var destination = Path.Combine(GetSkinsDirectory(), profile.Id.ToString("N") + ".png");
-        File.Copy(dialog.FileName, destination, true);
-        ProfilePageMessage.Text = "Локальный PNG сохранён. На сервер он не загружен.";
+        try
+        {
+            var fileInfo = new FileInfo(dialog.FileName);
+            if (fileInfo.Length is <= 0 or > 1024 * 1024)
+                throw new InvalidDataException("Размер PNG должен быть от 1 байта до 1 МБ.");
+
+            using (var stream = File.OpenRead(dialog.FileName))
+            {
+                var decoder = BitmapDecoder.Create(
+                    stream, BitmapCreateOptions.PreservePixelFormat, BitmapCacheOption.OnLoad);
+                var frame = decoder.Frames.FirstOrDefault()
+                    ?? throw new InvalidDataException("Файл не содержит изображения.");
+                if (frame.PixelWidth != 64 || frame.PixelHeight is not (32 or 64))
+                    throw new InvalidDataException("Скин Minecraft должен иметь размер 64×64 или 64×32 пикселя.");
+            }
+
+            var destination = Path.Combine(GetSkinsDirectory(), profile.Id.ToString("N") + ".png");
+            await File.CopyAsync(dialog.FileName, destination, true);
+            ProfilePageMessage.Text = "Скин проверен и сохранён локально. На сервер он не загружен.";
+        }
+        catch (Exception ex)
+        {
+            ProfilePageMessage.Text = "Не удалось импортировать скин: " + ex.Message;
+        }
     }
 
     private void OpenSkinsFolderButton_Click(object sender, RoutedEventArgs e)
