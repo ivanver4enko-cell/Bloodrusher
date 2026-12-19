@@ -33,10 +33,29 @@ public partial class MainWindow : Window
 
     public MainWindow()
     {
-        InitializeComponent();
-        InitializeSettings();
-        Loaded += MainWindow_Loaded;
-        Closed += (_, _) => _api.Dispose();
+        App.WriteDiagnostic("MainWindow constructor started");
+        try
+        {
+            InitializeComponent();
+            App.WriteDiagnostic("MainWindow XAML initialized");
+
+            InitializeSettings();
+            App.WriteDiagnostic("Launcher settings initialized",
+                details: $"Game folder: {_gamePath}; RAM: {_maximumRamMb} MB; theme: {_theme}");
+
+            Loaded += MainWindow_Loaded;
+            Closed += (_, _) => _api.Dispose();
+        }
+        catch (Exception ex)
+        {
+            App.WriteDiagnostic("MainWindow constructor failed", ex);
+            MessageBox.Show(
+                $"Не удалось открыть Bloodrusher Launcher.\\n\\n{ex.Message}\\n\\nЖурнал: {App.LogFilePath}",
+                "Ошибка запуска Bloodrusher",
+                MessageBoxButton.OK,
+                MessageBoxImage.Error);
+            throw;
+        }
     }
 
     private void Header_DragMove(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -64,20 +83,28 @@ public partial class MainWindow : Window
 
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
+        App.WriteDiagnostic("MainWindow Loaded event fired");
         var saved = SessionStore.Load();
         _token = saved?.Token;
         _savedLogin = saved?.Login;
 
         if (string.IsNullOrWhiteSpace(_token))
         {
+            App.WriteDiagnostic("No saved session; showing authentication screen");
             ShowAuth();
             return;
         }
 
         _api.AccessToken = _token;
-        try { await ShowDashboardAsync(); }
+        try
+        {
+            App.WriteDiagnostic("Restoring saved session");
+            await ShowDashboardAsync();
+            App.WriteDiagnostic("Saved session restored");
+        }
         catch (Exception ex)
         {
+            App.WriteDiagnostic("Saved session restore failed; showing authentication screen", ex);
             // A network outage must not destroy a valid locally protected session.
             // Keep the token so the launcher can retry profile loading on the next start.
             ShowAuth();
