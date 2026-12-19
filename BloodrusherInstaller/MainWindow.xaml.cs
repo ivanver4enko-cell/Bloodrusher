@@ -26,15 +26,31 @@ public partial class MainWindow : Window
 
     private void ContinueButton_Click(object sender, RoutedEventArgs e)
     {
-        if (string.IsNullOrWhiteSpace(InstallPathBox.Text))
+        try
         {
-            WelcomeError.Text = "Укажите папку установки.";
-            return;
+            if (string.IsNullOrWhiteSpace(InstallPathBox.Text))
+            {
+                WelcomeError.Text = "Укажите папку установки.";
+                return;
+            }
+
+            var fullPath = Path.GetFullPath(InstallPathBox.Text.Trim());
+            if (fullPath.Length < 4 || fullPath == Path.GetPathRoot(fullPath))
+            {
+                WelcomeError.Text = "Нельзя устанавливать лаунчер в корень диска. Выберите отдельную папку.";
+                return;
+            }
+
+            ReviewPathText.Text = fullPath;
+            WelcomeError.Text = "";
+            WelcomePanel.Visibility = Visibility.Collapsed;
+            SetupPanel.Visibility = Visibility.Visible;
+            SetupError.Text = "";
         }
-        ReviewPathText.Text = Path.GetFullPath(InstallPathBox.Text.Trim());
-        WelcomePanel.Visibility = Visibility.Collapsed;
-        SetupPanel.Visibility = Visibility.Visible;
-        SetupError.Text = "";
+        catch (Exception ex)
+        {
+            WelcomeError.Text = "Некорректный путь установки: " + ex.Message;
+        }
     }
 
     private void BackButton_Click(object sender, RoutedEventArgs e)
@@ -62,18 +78,30 @@ public partial class MainWindow : Window
     private async void InstallButton_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
-        var selectedPath = InstallPathBox.Text.Trim();
-        if (string.IsNullOrWhiteSpace(selectedPath))
+        if (TermsCheck.IsChecked != true)
         {
-            WelcomeError.Text = "Укажите папку установки.";
+            SetupError.Text = "Подтвердите согласие на установку перечисленных компонентов.";
             return;
         }
-        var installRoot = Path.GetFullPath(selectedPath);
+
+        string installRoot;
+        try
+        {
+            installRoot = Path.GetFullPath(InstallPathBox.Text.Trim());
+            if (installRoot.Length < 4 || installRoot == Path.GetPathRoot(installRoot))
+                throw new InvalidOperationException("Выберите отдельную папку, а не корень диска.");
+        }
+        catch (Exception ex)
+        {
+            SetupError.Text = "Некорректный путь установки: " + ex.Message;
+            return;
+        }
 
         _busy = true;
-        InstallButton.IsEnabled = false;
-        WelcomePanel.Visibility = Visibility.Collapsed;
+        ConfirmInstallButton.IsEnabled = false;
+        SetupPanel.Visibility = Visibility.Collapsed;
         ProgressPanel.Visibility = Visibility.Visible;
+        ProgressBar.Value = 0;
 
         try
         {
@@ -132,12 +160,12 @@ public partial class MainWindow : Window
         catch (Exception ex)
         {
             ProgressPanel.Visibility = Visibility.Collapsed;
-            WelcomePanel.Visibility = Visibility.Visible;
-            WelcomeError.Text = "Не удалось завершить установку: " + ex.Message;
-            InstallButton.IsEnabled = true;
+            SetupPanel.Visibility = Visibility.Visible;
+            SetupError.Text = "Не удалось завершить установку: " + ex.Message;
         }
         finally
         {
+            ConfirmInstallButton.IsEnabled = true;
             _busy = false;
         }
     }
@@ -168,7 +196,7 @@ public partial class MainWindow : Window
         var start = new ProcessStartInfo
         {
             FileName = "powershell.exe",
-            Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script.Replace("\"", "\\\"") + "\"",
+            Arguments = "-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"" + script.Replace("\"", "\\\\"") + "\"",
             CreateNoWindow = true,
             UseShellExecute = false
         };
