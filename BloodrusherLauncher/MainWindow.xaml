@@ -26,10 +26,10 @@
         <BitmapImage x:Key="ShopKitsArt" UriSource="/BloodrusherLauncher;component/Assets/shop-kits.jpg"/>
         <BitmapImage x:Key="ShopPassArt" UriSource="/BloodrusherLauncher;component/Assets/shop-pass.jpg"/>
         <BitmapImage x:Key="BrNavAtlas" UriSource="/BloodrusherLauncher;component/Assets/br-nav-icons.png"/>
-        <CroppedBitmap x:Key="NewsSeasonIcon" Source="{StaticResource BrNavAtlas}" SourceRect="0,0,48,48"/>
-        <CroppedBitmap x:Key="NewsUpdateIcon" Source="{StaticResource BrNavAtlas}" SourceRect="48,0,48,48"/>
-        <CroppedBitmap x:Key="NewsEventIcon" Source="{StaticResource BrNavAtlas}" SourceRect="96,0,48,48"/>
-        <CroppedBitmap x:Key="ShopKitIcon" Source="{StaticResource BrNavAtlas}" SourceRect="144,0,48,48"/>
+        <CroppedBitmap x:Key="NewsSeasonIcon" Source="{StaticResource BrNavAtlas}" SourceRect="0,0,32,32"/>
+        <CroppedBitmap x:Key="NewsUpdateIcon" Source="{StaticResource BrNavAtlas}" SourceRect="32,0,32,32"/>
+        <CroppedBitmap x:Key="NewsEventIcon" Source="{StaticResource BrNavAtlas}" SourceRect="64,0,32,32"/>
+        <CroppedBitmap x:Key="ShopKitIcon" Source="{StaticResource BrNavAtlas}" SourceRect="96,0,32,32"/>
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="#11131C"/>
             <Setter Property="Foreground" Value="#FFF6F8"/>
