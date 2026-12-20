@@ -74,34 +74,41 @@ jobs:
 
           $process = Start-Process -FilePath "dist/launcher/BloodrusherLauncher.exe" -PassThru
           try {
-            $deadline = (Get-Date).AddSeconds(20)
+            $deadline = (Get-Date).AddSeconds(25)
             $startupLog = ""
             $initialized = $false
+            $interactive = $false
 
             do {
               Start-Sleep -Milliseconds 500
               if (Test-Path $logFile) {
                 $startupLog = Get-Content $logFile -Raw
-                if ($startupLog -match "MainWindow XAML initialized") {
-                  $initialized = $true
+                if ($startupLog -match "UI interaction probe" -and $startupLog -match "hit inside expected control: True" -and $startupLog -match "target enabled: True") {
+                  $interactive = $true
                   break
                 }
                 if ($startupLog -match "Dispatcher unhandled exception|MainWindow constructor failed|AppDomain unhandled exception") {
                   throw ("Launcher reported a startup exception: " + $startupLog)
                 }
+                if ($startupLog -match "MainWindow XAML initialized") {
+                  $initialized = $true
+                }
               }
 
               $process.Refresh()
               if ($process.HasExited) {
-                throw ("Launcher exited before the main window initialized. Exit code: " + $process.ExitCode + " " + $startupLog)
+                throw ("Launcher exited before the window became interactive. Exit code: " + $process.ExitCode + " " + $startupLog)
               }
             } while ((Get-Date) -lt $deadline)
 
             if (-not $initialized) {
-              throw ("Launcher did not initialize MainWindow within 20 seconds. " + $startupLog)
+              throw ("Launcher did not initialize MainWindow within 25 seconds. " + $startupLog)
+            }
+            if (-not $interactive) {
+              throw ("Launcher UI did not pass its WPF hit-test/interactivity probe. " + $startupLog)
             }
 
-            Write-Host "WPF startup smoke test passed: MainWindow XAML initialized."
+            Write-Host "WPF startup and input hit-test smoke test passed."
           }
           finally {
             $process.Refresh()

@@ -585,11 +585,68 @@ public partial class MainWindow : Window
 
     private void ShowAuth()
     {
+        IsEnabled = true;
+        IsHitTestVisible = true;
+        Opacity = 1.0;
+        MainContentRoot.IsEnabled = true;
+        MainContentRoot.IsHitTestVisible = true;
+        AuthView.IsEnabled = true;
+        AuthView.IsHitTestVisible = true;
+        AuthView.Opacity = 1.0;
         AuthView.Visibility = Visibility.Visible;
         DashboardView.Visibility = Visibility.Collapsed;
         AuthMessage.Text = "";
         PasswordBox.Clear();
         LoginBox.Focus();
+        QueueInteractionProbe("authentication");
+    }
+
+    private void MainContentRoot_PreviewMouseDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    {
+        var target = e.OriginalSource as DependencyObject;
+        var targetType = target?.GetType().FullName ?? "unknown";
+        App.WriteDiagnostic("Mouse input reached MainContentRoot",
+            details: $"Target: {targetType}; Window enabled: {IsEnabled}; root enabled: {MainContentRoot.IsEnabled}; root hit-test visible: {MainContentRoot.IsHitTestVisible}");
+    }
+
+    private void QueueInteractionProbe(string viewName)
+    {
+        Dispatcher.BeginInvoke(new Action(() => LogInteractionProbe(viewName)));
+    }
+
+    private void LogInteractionProbe(string viewName)
+    {
+        try
+        {
+            var target = viewName == "dashboard" ? (FrameworkElement)PlayButton : LoginBox;
+            var center = target.TranslatePoint(
+                new System.Windows.Point(target.ActualWidth / 2.0, target.ActualHeight / 2.0), this);
+            var hit = System.Windows.Media.VisualTreeHelper.HitTest(this, center)?.VisualHit;
+            var current = hit;
+            var hitInsideTarget = false;
+            while (current is not null)
+            {
+                if (ReferenceEquals(current, target))
+                {
+                    hitInsideTarget = true;
+                    break;
+                }
+                current = System.Windows.Media.VisualTreeHelper.GetParent(current);
+            }
+
+            var details =
+                $"View: {viewName}; window enabled: {IsEnabled}; window hit-test: {IsHitTestVisible}; window opacity: {Opacity:0.00}; " +
+                $"root enabled: {MainContentRoot.IsEnabled}; root hit-test: {MainContentRoot.IsHitTestVisible}; " +
+                $"dashboard enabled: {DashboardView.IsEnabled}; dashboard hit-test: {DashboardView.IsHitTestVisible}; dashboard opacity: {DashboardView.Opacity:0.00}; " +
+                $"target: {target.GetType().Name}; target enabled: {target.IsEnabled}; target hit-test: {target.IsHitTestVisible}; " +
+                $"hit target: {hit?.GetType().FullName ?? "none"}; hit inside expected control: {hitInsideTarget}";
+
+            App.WriteDiagnostic("UI interaction probe", details: details);
+        }
+        catch (Exception ex)
+        {
+            App.WriteDiagnostic("UI interaction probe failed", ex);
+        }
     }
 
     private void SetAuthMode()
@@ -643,12 +700,25 @@ public partial class MainWindow : Window
         AccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
         AuthView.Visibility = Visibility.Collapsed;
         DashboardView.Visibility = Visibility.Visible;
+
+        // A restored session must never leave the dashboard in a stale disabled/busy state.
+        IsEnabled = true;
+        IsHitTestVisible = true;
+        Opacity = 1.0;
+        MainContentRoot.IsEnabled = true;
+        MainContentRoot.IsHitTestVisible = true;
+        DashboardView.IsEnabled = true;
+        DashboardView.IsHitTestVisible = true;
+        DashboardView.Opacity = 1.0;
+
         DashboardMessage.Text = _profiles.Count == 0
             ? "Создайте первый игровой профиль, чтобы начать игру."
             : "";
         DashboardMessage.Foreground = System.Windows.Media.Brushes.Salmon;
         GameStatus.Text = $"Minecraft Java {MinecraftVersion}  •  Fabric  •  {ServerAddress}:{ServerPort}";
         ShowHomePage();
+        SetBusy(false);
+        QueueInteractionProbe("dashboard");
     }
 
     private async void CreateProfileButton_Click(object sender, RoutedEventArgs e)

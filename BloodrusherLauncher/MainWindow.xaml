@@ -108,7 +108,6 @@
                     <Border Width="54" Height="48" Background="Transparent" VerticalAlignment="Center">
                         <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Border>
-        <Image Grid.Row="1" Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.11" IsHitTestVisible="False"/>
                     <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="BLOODRUSHER" FontSize="20" FontWeight="ExtraBold" Foreground="#FFF4F6"/>
                         <TextBlock Text="MINECRAFT NETWORK" FontSize="8" Foreground="#A98B96" Margin="1,1,0,0"/>
@@ -128,8 +127,8 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1">
-            <Grid x:Name="AuthView" Visibility="Visible" Margin="42,34">
+        <Grid Grid.Row="1" x:Name="MainContentRoot" Background="#08090F" IsEnabled="True" IsHitTestVisible="True" PreviewMouseDown="MainContentRoot_PreviewMouseDown">
+            <Grid x:Name="AuthView" Visibility="Visible" Margin="42,34" Panel.ZIndex="1">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="1.15*"/><ColumnDefinition Width="0.85*"/></Grid.ColumnDefinitions>
                 <Grid Grid.Column="0" Margin="0,0,45,0" ClipToBounds="True">
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -180,11 +179,11 @@
                 </Border>
             </Grid>
 
-            <Grid x:Name="DashboardView" Visibility="Collapsed" Margin="0">
+            <Grid x:Name="DashboardView" Visibility="Collapsed" Margin="0" Panel.ZIndex="2" IsEnabled="True" IsHitTestVisible="True" Opacity="1">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <Image Grid.Column="1" Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.20" IsHitTestVisible="False"/>
-                <Border Grid.Column="1" Background="#8A080A11" IsHitTestVisible="False"/>
-                <Border Grid.Column="0" Background="#0B0D14" BorderBrush="#4B1E31" BorderThickness="0,0,1,0" Padding="17,18">
+                <Image Grid.Column="1" Panel.ZIndex="-2" Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.42" IsHitTestVisible="False"/>
+                <Border Grid.Column="1" Panel.ZIndex="-1" Background="#45080A11" IsHitTestVisible="False"/>
+                <Border Grid.Column="0" Panel.ZIndex="0" Background="#E60B0D14" BorderBrush="#4B1E31" BorderThickness="0,0,1,0" Padding="17,18">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top">
                             <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Height="56" Width="76" Stretch="Uniform" HorizontalAlignment="Left" Margin="2,2,0,3"/>
@@ -198,12 +197,12 @@
                         <StackPanel DockPanel.Dock="Bottom"><Border Height="1" Background="#442334" Margin="0,0,0,14"/><TextBlock Text="BLOODRUSHER NETWORK" Foreground="#D66B82" FontSize="9" FontWeight="Bold"/><TextBlock Text="v1.3.0  •  АКТУАЛЬНАЯ ВЕРСИЯ" Foreground="#35D98D" FontSize="8" Margin="0,5,0,12"/><Button x:Name="LogoutButton" Content="ВЫЙТИ ИЗ АККАУНТА" Background="#35232E" BorderBrush="#633044" BorderThickness="1" Height="40" Click="LogoutButton_Click"/></StackPanel>
                     </DockPanel>
                 </Border>
-                <Grid x:Name="HomePage" Grid.Column="1" Margin="22,16,22,10">
+                <Grid x:Name="HomePage" Grid.Column="1" Margin="22,16,22,10" Panel.ZIndex="1" IsEnabled="True" IsHitTestVisible="True" Opacity="1">
                     <ScrollViewer VerticalScrollBarVisibility="Auto">
                         <StackPanel>
                             <Border Height="278" CornerRadius="18" ClipToBounds="True" BorderBrush="#9B2948" BorderThickness="1">
                                 <Grid>
-                                    <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#68152D" Offset="0"/><GradientStop Color="#202034" Offset=".52"/><GradientStop Color="#090B13" Offset="1"/></LinearGradientBrush></Grid.Background><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.88"/><Border Background="#70070A13"/>
+                                    <Grid.Background><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#68152D" Offset="0"/><GradientStop Color="#202034" Offset=".52"/><GradientStop Color="#090B13" Offset="1"/></LinearGradientBrush></Grid.Background><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.96" IsHitTestVisible="False"/><Border Background="#35070A13" IsHitTestVisible="False"/>
                                     <Ellipse Width="480" Height="480" Fill="#B91E48" Opacity=".16" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-240,-60,0"/><Ellipse Width="260" Height="260" Fill="#294B82" Opacity=".18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,90,-150"/>
                                     <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="270" Height="270" Opacity=".12" Stretch="Uniform" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,45,0"/>
                                     <StackPanel VerticalAlignment="Center" Margin="48,0,0,0">
@@ -246,7 +245,7 @@
                             <UniformGrid Columns="3" Margin="0,0,0,16">
                                 <Border Background="#20141D" BorderBrush="#81304B" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,7,0" MinHeight="154" ClipToBounds="True">
                                     <Grid>
-                                        <Image Source="{StaticResource NewsSeasonArt}" Stretch="UniformToFill" Opacity=".72"/><Border Background="#B50D0B13"/>
+                                        <Image Source="{StaticResource NewsSeasonArt}" Stretch="UniformToFill" Opacity=".95" IsHitTestVisible="False"/><Border Background="#650D0B13" IsHitTestVisible="False"/>
                                         <StackPanel VerticalAlignment="Bottom" Margin="16">
                                             <TextBlock Text="СЕЗОН  /  BATTLE ROYALE" Foreground="#FF728B" FontSize="9" FontWeight="Bold"/>
                                             <TextBlock Text="Багровый рассвет" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
@@ -256,7 +255,7 @@
                                 </Border>
                                 <Border Background="#191725" BorderBrush="#59406F" BorderThickness="1" CornerRadius="14" Padding="0" Margin="4,0,4,0" MinHeight="154" ClipToBounds="True">
                                     <Grid>
-                                        <Image Source="{StaticResource NewsGeneticsArt}" Stretch="UniformToFill" Opacity=".72"/><Border Background="#B50D0B13"/>
+                                        <Image Source="{StaticResource NewsGeneticsArt}" Stretch="UniformToFill" Opacity=".95" IsHitTestVisible="False"/><Border Background="#650D0B13" IsHitTestVisible="False"/>
                                         <StackPanel VerticalAlignment="Bottom">
                                             <TextBlock Text="ОБНОВЛЕНИЕ  /  GAMEPLAY" Foreground="#D7A5FF" FontSize="9" FontWeight="Bold"/>
                                             <TextBlock Text="Генетика растений" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
@@ -266,7 +265,7 @@
                                 </Border>
                                 <Border Background="#211B16" BorderBrush="#79543C" BorderThickness="1" CornerRadius="14" Padding="0" Margin="7,0,0,0" MinHeight="154" ClipToBounds="True">
                                     <Grid>
-                                        <Image Source="{StaticResource NewsFestivalArt}" Stretch="UniformToFill" Opacity=".72"/><Border Background="#B50D0B13"/>
+                                        <Image Source="{StaticResource NewsFestivalArt}" Stretch="UniformToFill" Opacity=".95" IsHitTestVisible="False"/><Border Background="#650D0B13" IsHitTestVisible="False"/>
                                         <StackPanel VerticalAlignment="Bottom">
                                             <TextBlock Text="СОБЫТИЕ  /  REWARDS" Foreground="#F5B77B" FontSize="9" FontWeight="Bold"/>
                                             <TextBlock Text="Осенний фестиваль" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
