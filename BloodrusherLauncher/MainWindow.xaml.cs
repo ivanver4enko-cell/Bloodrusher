@@ -387,8 +387,16 @@ public partial class MainWindow : Window
             ProfilePageMessage.Text = "Сначала выберите игровой профиль.";
             return;
         }
-        Clipboard.SetText(profile.Id.ToString());
-        ProfilePageMessage.Text = "ID профиля скопирован.";
+
+        try
+        {
+            Clipboard.SetText(profile.Id.ToString());
+            ProfilePageMessage.Text = "ID профиля скопирован.";
+        }
+        catch (Exception ex)
+        {
+            ProfilePageMessage.Text = "Не удалось скопировать ID: " + ex.Message;
+        }
     }
 
     private string GetSkinsDirectory()
@@ -455,7 +463,16 @@ public partial class MainWindow : Window
 
     private void OpenSkinsFolderButton_Click(object sender, RoutedEventArgs e)
     {
-        Process.Start(new ProcessStartInfo("explorer.exe", GetSkinsDirectory()) { UseShellExecute = true });
+        try
+        {
+            var directory = GetSkinsDirectory();
+            Directory.CreateDirectory(directory);
+            Process.Start(new ProcessStartInfo("explorer.exe", directory) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            ProfilePageMessage.Text = "Не удалось открыть папку скинов: " + ex.Message;
+        }
     }
 
     private void ResetSkinButton_Click(object sender, RoutedEventArgs e)
@@ -465,9 +482,24 @@ public partial class MainWindow : Window
             ProfilePageMessage.Text = "Сначала выберите игровой профиль.";
             return;
         }
-        var path = Path.Combine(GetSkinsDirectory(), profile.Id.ToString("N") + ".png");
-        if (File.Exists(path)) File.Delete(path);
-        ProfilePageMessage.Text = "Локальный скин удалён. Серверный скин не изменён.";
+
+        try
+        {
+            var path = Path.Combine(GetSkinsDirectory(), profile.Id.ToString("N") + ".png");
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+                ProfilePageMessage.Text = "Локальный скин удалён. Серверный скин не изменён.";
+            }
+            else
+            {
+                ProfilePageMessage.Text = "Для этого профиля нет сохранённого локального скина.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ProfilePageMessage.Text = "Не удалось удалить локальный скин: " + ex.Message;
+        }
     }
 
     private void ShopAllButton_Click(object sender, RoutedEventArgs e) => SetShopCategory(null);
@@ -478,10 +510,36 @@ public partial class MainWindow : Window
 
     private void SetShopCategory(Border? selected)
     {
-        ShopPrivilegeCard.Visibility = selected is null || selected == ShopPrivilegeCard ? Visibility.Visible : Visibility.Collapsed;
-        ShopCurrencyCard.Visibility = selected is null || selected == ShopCurrencyCard ? Visibility.Visible : Visibility.Collapsed;
-        ShopKitsCard.Visibility = selected is null || selected == ShopKitsCard ? Visibility.Visible : Visibility.Collapsed;
-        ShopPassCard.Visibility = selected is null || selected == ShopPassCard ? Visibility.Visible : Visibility.Collapsed;
+        var cards = new[]
+        {
+            (Card: ShopPrivilegeCard, Row: 0, Column: 0, Margin: new Thickness(0, 0, 8, 8)),
+            (Card: ShopCurrencyCard, Row: 0, Column: 1, Margin: new Thickness(8, 0, 0, 8)),
+            (Card: ShopKitsCard, Row: 1, Column: 0, Margin: new Thickness(0, 8, 8, 0)),
+            (Card: ShopPassCard, Row: 1, Column: 1, Margin: new Thickness(8, 8, 0, 0))
+        };
+
+        foreach (var item in cards)
+        {
+            item.Card.Visibility = selected is null || ReferenceEquals(selected, item.Card)
+                ? Visibility.Visible : Visibility.Collapsed;
+
+            if (selected is null)
+            {
+                Grid.SetRow(item.Card, item.Row);
+                Grid.SetColumn(item.Card, item.Column);
+                Grid.SetRowSpan(item.Card, 1);
+                Grid.SetColumnSpan(item.Card, 1);
+                item.Card.Margin = item.Margin;
+            }
+            else if (ReferenceEquals(selected, item.Card))
+            {
+                Grid.SetRow(item.Card, 0);
+                Grid.SetColumn(item.Card, 0);
+                Grid.SetRowSpan(item.Card, 2);
+                Grid.SetColumnSpan(item.Card, 2);
+                item.Card.Margin = new Thickness(0);
+            }
+        }
 
         var active = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(151, 23, 58));
         var inactive = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(64, 48, 58));
@@ -491,8 +549,8 @@ public partial class MainWindow : Window
         ShopKitsButton.Background = selected == ShopKitsCard ? active : inactive;
         ShopPassButton.Background = selected == ShopPassCard ? active : inactive;
         ShopMessage.Text = selected is null
-            ? "Выберите раздел, чтобы отфильтровать витрину."
-            : "Показан раздел: " + (selected == ShopPrivilegeCard ? "Привилегии"
+            ? "Показаны все разделы магазина."
+            : "Выбран раздел: " + (selected == ShopPrivilegeCard ? "Привилегии"
                 : selected == ShopCurrencyCard ? "Валюта"
                 : selected == ShopKitsCard ? "Наборы" : "Боевой пропуск") + ".";
     }
@@ -508,11 +566,11 @@ public partial class MainWindow : Window
         try
         {
             Clipboard.SetText($"{ServerAddress}:{ServerPort}");
-            ServerStatusLabel.Text = "Адрес сервера скопирован.";
+            CopyServerMessage.Text = "IP-адрес скопирован.";
         }
         catch (Exception ex)
         {
-            ServerStatusLabel.Text = "Не удалось скопировать адрес: " + ex.Message;
+            CopyServerMessage.Text = "Не удалось скопировать адрес: " + ex.Message;
         }
     }
 
@@ -529,11 +587,15 @@ public partial class MainWindow : Window
             using var client = new System.Net.Sockets.TcpClient();
             await client.ConnectAsync(ServerAddress, ServerPort).WaitAsync(TimeSpan.FromSeconds(4));
             timer.Stop();
+            ServerStatusDot.Fill = System.Windows.Media.Brushes.LightGreen;
+            ServerStatusDot.ToolTip = "TCP-подключение установлено";
             ServerStatusLabel.Text = $"Сервер доступен • TCP {timer.ElapsedMilliseconds} мс";
             ServerStatusLabel.Foreground = System.Windows.Media.Brushes.LightGreen;
         }
         catch (Exception ex)
         {
+            ServerStatusDot.Fill = System.Windows.Media.Brushes.Salmon;
+            ServerStatusDot.ToolTip = "TCP-подключение не установлено";
             ServerStatusLabel.Text = ex is TimeoutException
                 ? "Нет ответа за 4 секунды."
                 : "Сервер недоступен по TCP.";
@@ -589,7 +651,6 @@ public partial class MainWindow : Window
         if (Directory.Exists(_gamePath)) dialog.InitialDirectory = _gamePath;
         if (dialog.ShowDialog(this) != true) return;
         _gamePath = dialog.FolderName;
-        GameFolderPathBox.Text = _gamePath;
         GameFolderPathBox.Text = _gamePath;
         SettingsMessage.Text = "Путь изменён. Нажмите «Сохранить настройки».";
     }
@@ -717,6 +778,7 @@ public partial class MainWindow : Window
         AuthView.Opacity = 1.0;
         AuthView.Visibility = Visibility.Visible;
         DashboardView.Visibility = Visibility.Collapsed;
+        TopAccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
         AuthMessage.Text = "";
         PasswordBox.Clear();
         LoginBox.Focus();
@@ -757,15 +819,19 @@ public partial class MainWindow : Window
             if (ShopPrivilegeCard.Visibility != Visibility.Visible ||
                 ShopCurrencyCard.Visibility != Visibility.Collapsed ||
                 ShopKitsCard.Visibility != Visibility.Collapsed ||
-                ShopPassCard.Visibility != Visibility.Collapsed)
-                throw new InvalidOperationException("Shop category filter did not isolate the selected category.");
+                ShopPassCard.Visibility != Visibility.Collapsed ||
+                Grid.GetRowSpan(ShopPrivilegeCard) != 2 ||
+                Grid.GetColumnSpan(ShopPrivilegeCard) != 2)
+                throw new InvalidOperationException("Shop category filter did not isolate and expand the selected category.");
 
             RaiseSmokeClick(ShopAllButton);
             if (ShopPrivilegeCard.Visibility != Visibility.Visible ||
                 ShopCurrencyCard.Visibility != Visibility.Visible ||
                 ShopKitsCard.Visibility != Visibility.Visible ||
-                ShopPassCard.Visibility != Visibility.Visible)
-                throw new InvalidOperationException("Shop 'All sections' filter did not restore every card.");
+                ShopPassCard.Visibility != Visibility.Visible ||
+                Grid.GetRowSpan(ShopPrivilegeCard) != 1 ||
+                Grid.GetColumnSpan(ShopPrivilegeCard) != 1)
+                throw new InvalidOperationException("Shop 'All sections' filter did not restore the four-card layout.");
 
             RaiseSmokeClick(ShopDetailsButton1);
             if (!ShopMessage.Text.Contains("Привилегии", StringComparison.Ordinal))
@@ -804,6 +870,7 @@ public partial class MainWindow : Window
             SetBusy(false);
 
             ValidateImageResources();
+            ValidateImagePlacements();
             QueueInteractionProbe("dashboard");
             App.WriteDiagnostic("UI smoke test passed", details:
                 "Authentication; navigation; shop filters/details; RAM synchronization; hero carousel; image resources; busy-state interactivity.");
@@ -864,6 +931,43 @@ public partial class MainWindow : Window
 
             App.WriteDiagnostic("Validated emblem PNG",
                 details: $"{decoder.Frames[0].PixelWidth}x{decoder.Frames[0].PixelHeight}");
+        }
+    }
+
+    private void ValidateImagePlacements()
+    {
+        var images = FindVisualChildren<System.Windows.Controls.Image>(this).ToList();
+        if (images.Count != 16)
+            throw new InvalidOperationException($"Expected 16 image elements, found {images.Count}.");
+
+        var broken = images
+            .Select((image, index) => new { image, index })
+            .Where(item => item.image.Source is null ||
+                           item.image.IsHitTestVisible ||
+                           item.image.Stretch == System.Windows.Media.Stretch.Fill)
+            .ToList();
+
+        if (broken.Count > 0)
+            throw new InvalidOperationException(
+                "Invalid image source, hit-testing or aspect ratio on image element(s): " +
+                string.Join(", ", broken.Select(item => (item.index + 1).ToString())));
+
+        App.WriteDiagnostic("Validated image placement",
+            details: $"{images.Count} images have valid sources, preserve aspect ratios and do not intercept mouse input.");
+    }
+
+    private static IEnumerable<T> FindVisualChildren<T>(System.Windows.DependencyObject root)
+        where T : System.Windows.DependencyObject
+    {
+        var count = System.Windows.Media.VisualTreeHelper.GetChildrenCount(root);
+        for (var index = 0; index < count; index++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, index);
+            if (child is T typed)
+                yield return typed;
+
+            foreach (var descendant in FindVisualChildren<T>(child))
+                yield return descendant;
         }
     }
 

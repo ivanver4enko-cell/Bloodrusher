@@ -201,7 +201,7 @@
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <Border Width="54" Height="48" Background="Transparent" VerticalAlignment="Center">
-                        <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" IsHitTestVisible="False"/>
                     </Border>
                     <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="BLOODRUSHER" FontSize="20" FontWeight="ExtraBold" Foreground="#FFF4F6"/>
@@ -283,7 +283,7 @@
                 <Border Grid.Column="0" Panel.ZIndex="0" Background="#E60B0D14" BorderBrush="#4B1E31" BorderThickness="0,0,1,0" Padding="17,18">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top">
-                            <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Height="56" Width="76" Stretch="Uniform" HorizontalAlignment="Left" Margin="2,2,0,3"/>
+                            <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Height="56" Width="76" Stretch="Uniform" HorizontalAlignment="Left" Margin="2,2,0,3" IsHitTestVisible="False"/>
                             <TextBlock Text="BLOODRUSHER" Foreground="#FFF4F6" FontSize="20" FontWeight="Black" FontStyle="Italic"/>
                             <TextBlock Text="M I N E C R A F T   L A U N C H E R" Foreground="#A98B96" FontSize="7" Margin="1,0,0,27"/>
                             <Button x:Name="HomeNavButton" Height="58" Background="#4A1428" BorderBrush="#F52D59" BorderThickness="1" Padding="14,0" HorizontalContentAlignment="Left" Click="HomeNavButton_Click"><StackPanel Orientation="Horizontal" VerticalAlignment="Center"><TextBlock Text="⌂" FontFamily="Segoe UI Symbol" FontSize="27" Foreground="#F2A0B2" Width="25" TextAlignment="Center" VerticalAlignment="Center" Margin="0,0,15,0"/><StackPanel><TextBlock Text="Главная" Foreground="White" FontSize="15" FontWeight="Bold"/><TextBlock Text="Запуск игры и новости" Foreground="#D8BFC9" FontSize="9" Margin="0,2,0,0"/></StackPanel></StackPanel></Button>
@@ -335,11 +335,11 @@
                                 <Border Grid.Column="1" Background="#E00D1519" BorderBrush="#276A50" BorderThickness="1" CornerRadius="18" Padding="22" Margin="8,0,0,0">
                                     <StackPanel VerticalAlignment="Center">
                                         <TextBlock Text="&#xE9CE;  Статус проекта" FontFamily="Segoe MDL2 Assets" Foreground="#F2F1F4" FontSize="17" FontWeight="Bold"/>
-                                        <StackPanel Orientation="Horizontal" Margin="0,13,0,10"><Ellipse Width="11" Height="11" Fill="#23E68A" VerticalAlignment="Center" Margin="0,0,9,0"/><TextBlock x:Name="ServerStatusLabel" Text="Проверь подключение" Foreground="#3BEA9B" FontSize="13" FontWeight="SemiBold"/></StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,13,0,10"><Ellipse x:Name="ServerStatusDot" Width="11" Height="11" Fill="#9299A5" VerticalAlignment="Center" Margin="0,0,9,0"/><TextBlock x:Name="ServerStatusLabel" Text="Статус не проверен" Foreground="#B8AAB2" FontSize="13" FontWeight="SemiBold"/></StackPanel>
                                         <Border Height="1" Background="#343C43" Margin="0,4,0,12"/>
                                         <TextBlock Text="Bloodrusher Network" Foreground="#F4EAF0" FontSize="14" FontWeight="Bold"/>
                                         <TextBlock Text="5.231.75.24:25707" Foreground="#B6AAB2" FontSize="11" Margin="0,4,0,12"/>
-                                        <WrapPanel><Button x:Name="CheckServerButton" Content="ПРОВЕРИТЬ" Width="115" Height="34" Background="#293A35" Click="CheckServerButton_Click"/><Button Content="КОПИРОВАТЬ IP" Width="120" Height="34" Margin="8,0,0,0" Background="#34303A" Click="CopyServerAddressButton_Click"/></WrapPanel>
+                                        <WrapPanel><Button x:Name="CheckServerButton" Content="ПРОВЕРИТЬ" Width="115" Height="34" Background="#293A35" Click="CheckServerButton_Click"/><Button Content="КОПИРОВАТЬ IP" Width="120" Height="34" Margin="8,0,0,0" Background="#34303A" Click="CopyServerAddressButton_Click"/></WrapPanel><TextBlock x:Name="CopyServerMessage" FontSize="9" Foreground="#A7D9B6" Margin="0,7,0,0" IsHitTestVisible="False"/>
                                     </StackPanel>
                                 </Border>
                             </Grid>
@@ -477,12 +477,14 @@
                 </ScrollViewer>
             </Grid>
             <Grid x:Name="ProfilePage" Grid.Column="1" Margin="28,20,28,16" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <Grid MinHeight="430">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <Border Height="142" Background="#21131F" BorderBrush="#713047" BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,0,0,16" ClipToBounds="True">
                     <Grid>
-                        <Image Source="{StaticResource WorldBackgroundArt}" Stretch="UniformToFill" Opacity=".42" IsHitTestVisible="False"/>
-                        <Border Background="#420B0B13" IsHitTestVisible="False"/>
-                        <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="145" Height="145" Opacity=".20" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,26,0"/>
+                        <Image Source="{StaticResource WorldBackgroundArt}" Stretch="UniformToFill" Opacity=".82" IsHitTestVisible="False"/>
+                        <Border Background="#280B0B13" IsHitTestVisible="False"/>
+                        <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="145" Height="145" Opacity=".20" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,26,0" IsHitTestVisible="False" Stretch="Uniform"/>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="&#xE77B;   BLOODRUSHER ID  /  ПРОФИЛЬ" FontFamily="Segoe MDL2 Assets" Foreground="#FF718A" FontSize="10" FontWeight="Bold"/>
                             <TextBlock Text="Твой игровой профиль" FontSize="30" FontWeight="Black" Margin="0,5,0,0"/>
@@ -527,8 +529,12 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+                  </Grid>
+                </ScrollViewer>
             </Grid>
             <Grid x:Name="ShopPage" Grid.Column="1" Margin="28,20,28,16" Visibility="Collapsed">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                  <Grid MinHeight="500">
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <Grid Margin="0,0,0,16">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
@@ -553,7 +559,7 @@
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <Border x:Name="ShopPrivilegeCard" Background="#1B1520" BorderBrush="#793149" BorderThickness="1" CornerRadius="16" Padding="0" Margin="0,0,8,8" ClipToBounds="True">
                         <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <Grid><Image Source="{StaticResource ShopPrivilegesArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#30240D25" IsHitTestVisible="False"/><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="92" Height="92" Opacity=".34" HorizontalAlignment="Right" Margin="0,8,18,0" IsHitTestVisible="False"/><TextBlock Text="01  /  VIP ACCESS" Foreground="#FF9AAC" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <Grid><Image Source="{StaticResource ShopPrivilegesArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#30240D25" IsHitTestVisible="False"/><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="92" Height="92" Opacity=".34" HorizontalAlignment="Right" Margin="0,8,18,0" IsHitTestVisible="False" Stretch="Uniform"/><TextBlock Text="01  /  VIP ACCESS" Foreground="#FF9AAC" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
                             <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Привилегии" FontSize="20" FontWeight="Bold"/><TextBlock Text="Особые возможности и расширенные права на сервере." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button x:Name="ShopDetailsButton1" Content="ПОДРОБНЕЕ" Height="34" Width="120" Tag="Привилегии" Background="#40303A" Click="ShopDetailsButton_Click"/><Button x:Name="ShopBuyButton1" Content="СКОРО" Height="34" Width="95" Margin="8,0,0,0" Background="#302A32" IsEnabled="False" ToolTip="Платёжный API ещё не подключён."/></WrapPanel></StackPanel>
                         </Grid>
                     </Border>
@@ -577,6 +583,8 @@
                     </Border>
                     <TextBlock x:Name="ShopMessage" Grid.Row="2" Grid.ColumnSpan="2" VerticalAlignment="Center" Foreground="#E6A0A9" FontSize="10" TextWrapping="Wrap" Margin="4,8,4,0" IsHitTestVisible="False"/>
                 </Grid>
+                  </Grid>
+                </ScrollViewer>
             </Grid>
 
         </Grid>
