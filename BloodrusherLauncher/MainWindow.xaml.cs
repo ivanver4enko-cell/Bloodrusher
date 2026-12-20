@@ -902,16 +902,25 @@ public partial class MainWindow : Window
             "ShopPrivilegesArt", "ShopCurrencyArt", "ShopKitsArt", "ShopPassArt"
         })
         {
-            if (FindResource(key) is not System.Windows.Media.DrawingImage image || image.Drawing is null)
-                throw new InvalidOperationException($"Vector artwork is missing or empty: {key}.");
+            var artwork = FindResource(key);
+            if (artwork is System.Windows.Media.DrawingImage vector && vector.Drawing is not null)
+            {
+                if (vector.CanFreeze) vector.Freeze();
+            }
+            else if (artwork is System.Windows.Media.Imaging.BitmapImage bitmap &&
+                     bitmap.PixelWidth > 0 && bitmap.PixelHeight > 0)
+            {
+                if (bitmap.CanFreeze) bitmap.Freeze();
+            }
+            else
+            {
+                throw new InvalidOperationException($"Artwork resource is missing, empty or unsupported: {key}.");
+            }
 
-            if (image.CanFreeze)
-                image.Freeze();
-
-            App.WriteDiagnostic("Validated vector artwork", details: key);
+            App.WriteDiagnostic("Validated artwork resource", details: key);
         }
 
-        // The small emblem is the only bitmap still used by the interface. Decode it fully.
+        // Decode the emblem bitmap fully; artwork resources above may be vector or packaged bitmap.
         const string fileName = "bloodrusher-emblem.png";
         var uri = new Uri($"/BloodrusherLauncher;component/Assets/{fileName}", UriKind.Relative);
         var streamInfo = Application.GetResourceStream(uri)
