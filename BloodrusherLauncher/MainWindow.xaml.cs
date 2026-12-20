@@ -829,15 +829,63 @@ public partial class MainWindow : Window
 
     private void ValidateImageResources()
     {
-        foreach (var key in new[]
+        var resources = new[]
         {
             "NewsSeasonArt", "NewsGeneticsArt", "NewsFestivalArt",
             "ShopPrivilegesArt", "ShopCurrencyArt", "ShopKitsArt", "ShopPassArt"
-        })
+        };
+
+        foreach (var key in resources)
         {
-            if (FindResource(key) is not System.Windows.Media.Imaging.BitmapSource image ||
-                image.PixelWidth <= 0 || image.PixelHeight <= 0)
-                throw new InvalidOperationException($"Image resource is missing or empty: {key}");
+            try
+            {
+                if (FindResource(key) is not System.Windows.Media.Imaging.BitmapSource image)
+                    throw new InvalidOperationException("Resource is not a BitmapSource.");
+
+                // Force the WIC decoder to read the real pixel data, not only the lazy URI/header.
+                image.Freeze();
+                var width = image.PixelWidth;
+                var height = image.PixelHeight;
+                if (width <= 0 || height <= 0)
+                    throw new InvalidOperationException($"Invalid decoded dimensions: {width}x{height}.");
+
+                App.WriteDiagnostic("Validated image resource", details: $"{key}: {width}x{height}");
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Image resource cannot be decoded: {key}.", ex);
+            }
+        }
+
+        foreach (var fileName in new[] { "bloodrusher-emblem.png", "bloodrusher-world-bg.jpg" })
+        {
+            try
+            {
+                var uri = new Uri(
+                    $"/BloodrusherLauncher;component/Assets/{fileName}",
+                    UriKind.Relative);
+                var streamInfo = Application.GetResourceStream(uri)
+                    ?? throw new FileNotFoundException($"Packaged resource not found: {fileName}");
+
+                using (streamInfo.Stream)
+                {
+                    var decoder = System.Windows.Media.Imaging.BitmapDecoder.Create(
+                        streamInfo.Stream,
+                        System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+                        System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
+                    if (decoder.Frames.Count == 0 ||
+                        decoder.Frames[0].PixelWidth <= 0 ||
+                        decoder.Frames[0].PixelHeight <= 0)
+                        throw new InvalidDataException("Image has no valid pixel frame.");
+
+                    App.WriteDiagnostic("Validated direct image asset",
+                        details: $"{fileName}: {decoder.Frames[0].PixelWidth}x{decoder.Frames[0].PixelHeight}");
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new InvalidOperationException($"Image asset cannot be decoded: {fileName}.", ex);
+            }
         }
     }
 
