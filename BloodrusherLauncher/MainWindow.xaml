@@ -16,63 +16,13 @@
         </LinearGradientBrush>
 
         <!-- Native WPF vector artwork: sharp at any scale and independent of external JPEG decoding. -->
-        <DrawingImage x:Key="WorldBackgroundArt"><DrawingImage.Drawing><DrawingGroup>
-            <GeometryDrawing Geometry="M0,0 L1200,0 1200,675 0,675 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="0.15,1"><GradientStop Color="#111827"/><GradientStop Color="#1C1321" Offset=".52"/><GradientStop Color="#080B13" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-            <GeometryDrawing Geometry="M0,0 L1200,0 1200,390 0,390 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#72283D"/><GradientStop Color="#302033" Offset=".45"/><GradientStop Color="#111827" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-            <GeometryDrawing Brush="#C85D75" Geometry="M1040,145 A175,175 0 1 1 690,145 A175,175 0 1 1 1040,145 Z"/>
-            <GeometryDrawing Brush="#D8A5A0" Geometry="M135,75 L140,86 152,90 140,94 135,106 131,94 119,90 131,86 Z"/>
-            <GeometryDrawing Brush="#E7B5B0" Geometry="M735,64 L739,74 750,78 739,82 735,93 731,82 720,78 731,74 Z"/>
-            <GeometryDrawing Brush="#A6A1BA" Geometry="M575,93 L579,102 588,106 579,110 575,119 571,110 562,106 571,102 Z"/>
-            <GeometryDrawing Brush="#182033" Geometry="M0,460 L150,390 255,435 390,320 520,420 640,345 770,438 910,315 1040,410 1140,360 1200,390 1200,675 0,675 Z"/>
-            <GeometryDrawing Brush="#101827" Geometry="M0,530 L150,455 270,495 405,405 540,505 700,430 830,505 970,405 1110,485 1200,455 1200,675 0,675 Z"/>
-            <GeometryDrawing Brush="#090E18" Geometry="M0,570 L210,510 340,550 470,475 610,550 760,495 900,560 1040,475 1200,540 1200,675 0,675 Z"/>
-            <GeometryDrawing Brush="#090B12" Geometry="M315,675 L315,405 365,405 365,350 410,350 410,405 455,405 455,300 505,300 505,255 560,255 560,300 610,300 610,405 660,405 660,350 700,350 700,320 745,320 745,350 790,350 790,675 Z"/>
-            <GeometryDrawing Brush="#151725" Geometry="M350,675 L350,445 430,445 430,410 485,410 485,345 530,345 530,310 580,310 580,345 625,345 625,410 690,410 690,455 755,455 755,675 Z"/>
-            <GeometryDrawing Brush="#4A1A2B" Geometry="M474,675 L474,505 516,505 516,675 Z"/>
-            <GeometryDrawing Brush="#4A1A2B" Geometry="M612,675 L612,505 654,505 654,675 Z"/>
-            <GeometryDrawing Brush="#E46B7F" Geometry="M522,352 L522,315 555,295 588,315 588,352 Z"/>
-            <GeometryDrawing Brush="#D35B70" Geometry="M367,434 L367,415 390,398 414,415 414,434 Z"/>
-            <GeometryDrawing Brush="#D35B70" Geometry="M674,435 L674,415 696,398 720,415 720,435 Z"/>
-            <GeometryDrawing Brush="#6B2940" Geometry="M0,625 L1200,625 1200,675 0,675 Z"/>
-            <GeometryDrawing Brush="#C84D69" Geometry="M0,624 L1200,624 1200,627 0,627 Z"/>
-        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+        <BitmapImage x:Key="WorldBackgroundArt" UriSource="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg"/>
 
-        <DrawingImage x:Key="NewsSeasonArt"><DrawingImage.Drawing><DrawingGroup>
-            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="0.85,1"><GradientStop Color="#9C3450"/><GradientStop Color="#522238" Offset=".47"/><GradientStop Color="#101522" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-            <GeometryDrawing Brush="#F0A5A5" Geometry="M286,42 A42,42 0 1 1 202,42 A42,42 0 1 1 286,42 Z"/>
-            <GeometryDrawing Brush="#342035" Geometry="M0,112 L45,88 82,105 122,72 164,106 205,75 248,105 285,86 320,104 320,180 0,180 Z"/>
-            <GeometryDrawing Brush="#171827" Geometry="M0,138 L52,116 96,130 145,100 190,132 240,110 285,135 320,120 320,180 0,180 Z"/>
-            <GeometryDrawing Brush="#0D111B" Geometry="M102,180 L102,112 118,112 118,95 134,95 134,112 148,112 148,80 166,80 166,65 184,80 184,112 202,112 202,94 217,94 217,180 Z"/>
-            <GeometryDrawing Brush="#A63C55" Geometry="M0,170 L320,170 320,180 0,180 Z"/>
-            <GeometryDrawing Brush="#F2C2B9" Geometry="M22,36 L26,47 38,51 26,55 22,67 18,55 6,51 18,47 Z"/>
-            <GeometryDrawing Brush="#D9A5AD" Geometry="M70,26 L73,34 82,37 73,40 70,49 67,40 58,37 67,34 Z"/>
-        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+        <BitmapImage x:Key="NewsSeasonArt" UriSource="/BloodrusherLauncher;component/Assets/news-season.jpg"/>
 
-        <DrawingImage x:Key="NewsGeneticsArt"><DrawingImage.Drawing><DrawingGroup>
-            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#183D3B"/><GradientStop Color="#142B2F" Offset=".55"/><GradientStop Color="#101523" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-            <GeometryDrawing Brush="#276B56" Geometry="M40,180 C85,140 80,95 110,55 C130,28 160,18 180,0 L220,0 C180,38 150,62 144,92 C137,126 105,158 80,180 Z"/>
-            <GeometryDrawing Brush="#69A979" Geometry="M42,145 C10,122 13,91 42,86 C68,83 82,108 72,129 Z"/>
-            <GeometryDrawing Brush="#8AC58C" Geometry="M95,105 C79,75 96,51 122,56 C147,61 148,88 127,103 Z"/>
-            <GeometryDrawing Brush="#4F9B72" Geometry="M145,63 C134,34 155,15 180,24 C202,34 196,59 171,69 Z"/>
-            <GeometryDrawing Brush="#183B35" Geometry="M215,180 C238,140 250,104 245,62 C242,40 251,17 278,0 L320,0 320,180 Z"/>
-            <GeometryDrawing Brush="#4A916A" Geometry="M220,120 C252,91 279,98 278,122 C277,145 248,151 220,120 Z"/>
-            <GeometryDrawing Brush="#7CB47C" Geometry="M215,70 C239,40 266,46 267,68 C266,91 241,97 215,70 Z"/>
-            <GeometryDrawing Brush="#D1D98D" Geometry="M157,25 L208,25 208,31 157,31 Z"/>
-            <GeometryDrawing Brush="#B8DFAF" Geometry="M145,62 L217,62 217,68 145,68 Z"/>
-            <GeometryDrawing Brush="#D1D98D" Geometry="M151,103 L222,103 222,109 151,109 Z"/>
-            <GeometryDrawing Brush="#B8DFAF" Geometry="M154,145 L211,145 211,151 154,151 Z"/>
-            <GeometryDrawing Brush="#D5E8B4" Geometry="M30,28 A10,10 0 1 1 10,28 A10,10 0 1 1 30,28 Z"/>
-            <GeometryDrawing Brush="#B8DFAF" Geometry="M296,35 A6,6 0 1 1 284,35 A6,6 0 1 1 296,35 Z"/>
-        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+        <BitmapImage x:Key="NewsGeneticsArt" UriSource="/BloodrusherLauncher;component/Assets/news-genetics.jpg"/>
 
-        <DrawingImage x:Key="NewsFestivalArt"><DrawingImage.Drawing><DrawingGroup>
-            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#36254C"/><GradientStop Color="#27233E" Offset=".55"/><GradientStop Color="#111523" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
-            <GeometryDrawing Brush="#EAA56F" Geometry="M78,58 L78,12 82,12 82,58 112,22 115,25 85,62 133,55 134,59 86,66 121,94 118,97 82,70 60,112 56,110 77,68 28,84 27,80 75,64 45,31 48,28 Z"/>
-            <GeometryDrawing Brush="#C49BEA" Geometry="M228,58 L228,20 232,20 232,58 257,32 260,35 235,62 274,56 275,60 236,66 266,92 263,96 232,70 212,105 208,103 227,69 190,81 189,77 224,64 201,38 204,35 Z"/>
-            <GeometryDrawing Brush="#FFE0A6" Geometry="M152,34 L155,43 164,46 155,49 152,58 149,49 140,46 149,43 Z"/>
-            <GeometryDrawing Brush="#141728" Geometry="M0,140 L320,140 320,180 0,180 Z"/>
-            <GeometryDrawing Brush="#202033" Geometry="M0,158 L62,138 118,153 173,133 230,152 286,137 320,149 320,180 0,180 Z"/>
-        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+        <BitmapImage x:Key="NewsFestivalArt" UriSource="/BloodrusherLauncher;component/Assets/news-festival.jpg"/>
 
         <DrawingImage x:Key="ShopPrivilegesArt"><DrawingImage.Drawing><DrawingGroup>
             <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#7F213D"/><GradientStop Color="#3D1A31" Offset=".54"/><GradientStop Color="#141521" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
