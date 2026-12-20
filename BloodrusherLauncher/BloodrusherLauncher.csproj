@@ -17,6 +17,7 @@
   <ItemGroup>
     <!-- Package every image referenced by MainWindow.xaml (branding, navigation, news and shop cards). -->
     <Resource Include="Assets/*.png" />
+    <Resource Include="Assets/br-nav-atlas.png" />
     <Resource Include="Assets/*.jpg" />
   </ItemGroup>
 
