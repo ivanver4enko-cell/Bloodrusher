@@ -64,6 +64,51 @@ jobs:
         run: |
           dotnet publish BloodrusherLauncher/BloodrusherLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist/launcher
           if (!(Test-Path "dist/launcher/BloodrusherLauncher.exe")) { throw "Launcher executable was not produced." }
+      - name: Smoke test WPF launcher startup
+        shell: pwsh
+        run: |
+          $logDirectory = Join-Path $env:LOCALAPPDATA "Bloodrusher"
+          $logFile = Join-Path $logDirectory "launcher-startup.log"
+          New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
+          Remove-Item $logFile -Force -ErrorAction SilentlyContinue
+
+          $process = Start-Process -FilePath "dist/launcher/BloodrusherLauncher.exe" -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(20)
+            $startupLog = ""
+            $initialized = $false
+
+            do {
+              Start-Sleep -Milliseconds 500
+              if (Test-Path $logFile) {
+                $startupLog = Get-Content $logFile -Raw
+                if ($startupLog -match "MainWindow XAML initialized") {
+                  $initialized = $true
+                  break
+                }
+                if ($startupLog -match "Dispatcher unhandled exception|MainWindow constructor failed|AppDomain unhandled exception") {
+                  throw ("Launcher reported a startup exception: " + $startupLog)
+                }
+              }
+
+              $process.Refresh()
+              if ($process.HasExited) {
+                throw ("Launcher exited before the main window initialized. Exit code: " + $process.ExitCode + " " + $startupLog)
+              }
+            } while ((Get-Date) -lt $deadline)
+
+            if (-not $initialized) {
+              throw ("Launcher did not initialize MainWindow within 20 seconds. " + $startupLog)
+            }
+
+            Write-Host "WPF startup smoke test passed: MainWindow XAML initialized."
+          }
+          finally {
+            $process.Refresh()
+            if (-not $process.HasExited) {
+              Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+            }
+          }
       - name: Upload standalone diagnostic launcher
         uses: actions/upload-artifact@v4
         with:
