@@ -829,63 +829,41 @@ public partial class MainWindow : Window
 
     private void ValidateImageResources()
     {
-        var resources = new[]
+        foreach (var key in new[]
         {
-            "NewsSeasonArt", "NewsGeneticsArt", "NewsFestivalArt",
+            "WorldBackgroundArt", "NewsSeasonArt", "NewsGeneticsArt", "NewsFestivalArt",
             "ShopPrivilegesArt", "ShopCurrencyArt", "ShopKitsArt", "ShopPassArt"
-        };
-
-        foreach (var key in resources)
+        })
         {
-            try
-            {
-                if (FindResource(key) is not System.Windows.Media.Imaging.BitmapSource image)
-                    throw new InvalidOperationException("Resource is not a BitmapSource.");
+            if (FindResource(key) is not System.Windows.Media.DrawingImage image || image.Drawing is null)
+                throw new InvalidOperationException($"Vector artwork is missing or empty: {key}.");
 
-                // Force the WIC decoder to read the real pixel data, not only the lazy URI/header.
+            if (image.CanFreeze)
                 image.Freeze();
-                var width = image.PixelWidth;
-                var height = image.PixelHeight;
-                if (width <= 0 || height <= 0)
-                    throw new InvalidOperationException($"Invalid decoded dimensions: {width}x{height}.");
 
-                App.WriteDiagnostic("Validated image resource", details: $"{key}: {width}x{height}");
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException($"Image resource cannot be decoded: {key}.", ex);
-            }
+            App.WriteDiagnostic("Validated vector artwork", details: key);
         }
 
-        foreach (var fileName in new[] { "bloodrusher-emblem.png", "bloodrusher-world-bg.jpg" })
+        // The small emblem is the only bitmap still used by the interface. Decode it fully.
+        const string fileName = "bloodrusher-emblem.png";
+        var uri = new Uri($"/BloodrusherLauncher;component/Assets/{fileName}", UriKind.Relative);
+        var streamInfo = Application.GetResourceStream(uri)
+            ?? throw new FileNotFoundException($"Packaged resource not found: {fileName}");
+
+        using (streamInfo.Stream)
         {
-            try
-            {
-                var uri = new Uri(
-                    $"/BloodrusherLauncher;component/Assets/{fileName}",
-                    UriKind.Relative);
-                var streamInfo = Application.GetResourceStream(uri)
-                    ?? throw new FileNotFoundException($"Packaged resource not found: {fileName}");
+            var decoder = System.Windows.Media.Imaging.BitmapDecoder.Create(
+                streamInfo.Stream,
+                System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
+                System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
 
-                using (streamInfo.Stream)
-                {
-                    var decoder = System.Windows.Media.Imaging.BitmapDecoder.Create(
-                        streamInfo.Stream,
-                        System.Windows.Media.Imaging.BitmapCreateOptions.PreservePixelFormat,
-                        System.Windows.Media.Imaging.BitmapCacheOption.OnLoad);
-                    if (decoder.Frames.Count == 0 ||
-                        decoder.Frames[0].PixelWidth <= 0 ||
-                        decoder.Frames[0].PixelHeight <= 0)
-                        throw new InvalidDataException("Image has no valid pixel frame.");
+            if (decoder.Frames.Count == 0 ||
+                decoder.Frames[0].PixelWidth <= 0 ||
+                decoder.Frames[0].PixelHeight <= 0)
+                throw new InvalidDataException("Emblem PNG has no valid pixel frame.");
 
-                    App.WriteDiagnostic("Validated direct image asset",
-                        details: $"{fileName}: {decoder.Frames[0].PixelWidth}x{decoder.Frames[0].PixelHeight}");
-                }
-            }
-            catch (Exception ex)
-            {
-                throw new InvalidOperationException($"Image asset cannot be decoded: {fileName}.", ex);
-            }
+            App.WriteDiagnostic("Validated emblem PNG",
+                details: $"{decoder.Frames[0].PixelWidth}x{decoder.Frames[0].PixelHeight}");
         }
     }
 

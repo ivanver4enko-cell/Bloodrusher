@@ -17,20 +17,11 @@
   <ItemGroup>
     <!-- Package every image referenced by MainWindow.xaml (branding, navigation, news and shop cards). -->
     <Resource Include="Assets/*.png" />
-    <Resource Include="Assets/*.jpg" />
   </ItemGroup>
 
   <Target Name="ValidateLauncherImageAssets" BeforeTargets="PrepareForBuild">
     <Error Condition="!Exists('Assets/bloodrusher-emblem.png')" Text="Missing launcher asset: Assets/bloodrusher-emblem.png" />
-    <Error Condition="!Exists('Assets/bloodrusher-world-bg.jpg')" Text="Missing launcher asset: Assets/bloodrusher-world-bg.jpg" />
     <Error Condition="!Exists('Assets/br-nav-icons.png')" Text="Missing launcher asset: Assets/br-nav-icons.png" />
-    <Error Condition="!Exists('Assets/news-season.jpg')" Text="Missing launcher asset: Assets/news-season.jpg" />
-    <Error Condition="!Exists('Assets/news-genetics.jpg')" Text="Missing launcher asset: Assets/news-genetics.jpg" />
-    <Error Condition="!Exists('Assets/news-festival.jpg')" Text="Missing launcher asset: Assets/news-festival.jpg" />
-    <Error Condition="!Exists('Assets/shop-privileges.jpg')" Text="Missing launcher asset: Assets/shop-privileges.jpg" />
-    <Error Condition="!Exists('Assets/shop-currency.jpg')" Text="Missing launcher asset: Assets/shop-currency.jpg" />
-    <Error Condition="!Exists('Assets/shop-kits.jpg')" Text="Missing launcher asset: Assets/shop-kits.jpg" />
-    <Error Condition="!Exists('Assets/shop-pass.jpg')" Text="Missing launcher asset: Assets/shop-pass.jpg" />
   </Target>
 
 </Project>

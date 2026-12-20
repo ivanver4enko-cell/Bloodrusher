@@ -14,13 +14,107 @@
             <GradientStop Color="#E44A64" Offset="0"/>
             <GradientStop Color="#8E142F" Offset="1"/>
         </LinearGradientBrush>
-        <BitmapImage x:Key="NewsSeasonArt" UriSource="/BloodrusherLauncher;component/Assets/news-season.jpg"/>
-        <BitmapImage x:Key="NewsGeneticsArt" UriSource="/BloodrusherLauncher;component/Assets/news-genetics.jpg"/>
-        <BitmapImage x:Key="NewsFestivalArt" UriSource="/BloodrusherLauncher;component/Assets/news-festival.jpg"/>
-        <BitmapImage x:Key="ShopPrivilegesArt" UriSource="/BloodrusherLauncher;component/Assets/shop-privileges.jpg"/>
-        <BitmapImage x:Key="ShopCurrencyArt" UriSource="/BloodrusherLauncher;component/Assets/shop-currency.jpg"/>
-        <BitmapImage x:Key="ShopKitsArt" UriSource="/BloodrusherLauncher;component/Assets/shop-kits.jpg"/>
-        <BitmapImage x:Key="ShopPassArt" UriSource="/BloodrusherLauncher;component/Assets/shop-pass.jpg"/>
+
+        <!-- Native WPF vector artwork: sharp at any scale and independent of external JPEG decoding. -->
+        <DrawingImage x:Key="WorldBackgroundArt"><DrawingImage.Drawing><DrawingGroup>
+            <GeometryDrawing Geometry="M0,0 L1200,0 1200,675 0,675 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="0.15,1"><GradientStop Color="#111827"/><GradientStop Color="#1C1321" Offset=".52"/><GradientStop Color="#080B13" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Geometry="M0,0 L1200,0 1200,390 0,390 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#72283D"/><GradientStop Color="#302033" Offset=".45"/><GradientStop Color="#111827" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Brush="#C85D75" Geometry="M1040,145 A175,175 0 1 1 690,145 A175,175 0 1 1 1040,145 Z"/>
+            <GeometryDrawing Brush="#D8A5A0" Geometry="M135,75 L140,86 152,90 140,94 135,106 131,94 119,90 131,86 Z"/>
+            <GeometryDrawing Brush="#E7B5B0" Geometry="M735,64 L739,74 750,78 739,82 735,93 731,82 720,78 731,74 Z"/>
+            <GeometryDrawing Brush="#A6A1BA" Geometry="M575,93 L579,102 588,106 579,110 575,119 571,110 562,106 571,102 Z"/>
+            <GeometryDrawing Brush="#182033" Geometry="M0,460 L150,390 255,435 390,320 520,420 640,345 770,438 910,315 1040,410 1140,360 1200,390 1200,675 0,675 Z"/>
+            <GeometryDrawing Brush="#101827" Geometry="M0,530 L150,455 270,495 405,405 540,505 700,430 830,505 970,405 1110,485 1200,455 1200,675 0,675 Z"/>
+            <GeometryDrawing Brush="#090E18" Geometry="M0,570 L210,510 340,550 470,475 610,550 760,495 900,560 1040,475 1200,540 1200,675 0,675 Z"/>
+            <GeometryDrawing Brush="#090B12" Geometry="M315,675 L315,405 365,405 365,350 410,350 410,405 455,405 455,300 505,300 505,255 560,255 560,300 610,300 610,405 660,405 660,350 700,350 700,320 745,320 745,350 790,350 790,675 Z"/>
+            <GeometryDrawing Brush="#151725" Geometry="M350,675 L350,445 430,445 430,410 485,410 485,345 530,345 530,310 580,310 580,345 625,345 625,410 690,410 690,455 755,455 755,675 Z"/>
+            <GeometryDrawing Brush="#4A1A2B" Geometry="M474,675 L474,505 516,505 516,675 Z"/>
+            <GeometryDrawing Brush="#4A1A2B" Geometry="M612,675 L612,505 654,505 654,675 Z"/>
+            <GeometryDrawing Brush="#E46B7F" Geometry="M522,352 L522,315 555,295 588,315 588,352 Z"/>
+            <GeometryDrawing Brush="#D35B70" Geometry="M367,434 L367,415 390,398 414,415 414,434 Z"/>
+            <GeometryDrawing Brush="#D35B70" Geometry="M674,435 L674,415 696,398 720,415 720,435 Z"/>
+            <GeometryDrawing Brush="#6B2940" Geometry="M0,625 L1200,625 1200,675 0,675 Z"/>
+            <GeometryDrawing Brush="#C84D69" Geometry="M0,624 L1200,624 1200,627 0,627 Z"/>
+        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+        <DrawingImage x:Key="NewsSeasonArt"><DrawingImage.Drawing><DrawingGroup>
+            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="0.85,1"><GradientStop Color="#9C3450"/><GradientStop Color="#522238" Offset=".47"/><GradientStop Color="#101522" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Brush="#F0A5A5" Geometry="M286,42 A42,42 0 1 1 202,42 A42,42 0 1 1 286,42 Z"/>
+            <GeometryDrawing Brush="#342035" Geometry="M0,112 L45,88 82,105 122,72 164,106 205,75 248,105 285,86 320,104 320,180 0,180 Z"/>
+            <GeometryDrawing Brush="#171827" Geometry="M0,138 L52,116 96,130 145,100 190,132 240,110 285,135 320,120 320,180 0,180 Z"/>
+            <GeometryDrawing Brush="#0D111B" Geometry="M102,180 L102,112 118,112 118,95 134,95 134,112 148,112 148,80 166,80 166,65 184,80 184,112 202,112 202,94 217,94 217,180 Z"/>
+            <GeometryDrawing Brush="#A63C55" Geometry="M0,170 L320,170 320,180 0,180 Z"/>
+            <GeometryDrawing Brush="#F2C2B9" Geometry="M22,36 L26,47 38,51 26,55 22,67 18,55 6,51 18,47 Z"/>
+            <GeometryDrawing Brush="#D9A5AD" Geometry="M70,26 L73,34 82,37 73,40 70,49 67,40 58,37 67,34 Z"/>
+        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+        <DrawingImage x:Key="NewsGeneticsArt"><DrawingImage.Drawing><DrawingGroup>
+            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#183D3B"/><GradientStop Color="#142B2F" Offset=".55"/><GradientStop Color="#101523" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Brush="#276B56" Geometry="M40,180 C85,140 80,95 110,55 C130,28 160,18 180,0 L220,0 C180,38 150,62 144,92 C137,126 105,158 80,180 Z"/>
+            <GeometryDrawing Brush="#69A979" Geometry="M42,145 C10,122 13,91 42,86 C68,83 82,108 72,129 Z"/>
+            <GeometryDrawing Brush="#8AC58C" Geometry="M95,105 C79,75 96,51 122,56 C147,61 148,88 127,103 Z"/>
+            <GeometryDrawing Brush="#4F9B72" Geometry="M145,63 C134,34 155,15 180,24 C202,34 196,59 171,69 Z"/>
+            <GeometryDrawing Brush="#183B35" Geometry="M215,180 C238,140 250,104 245,62 C242,40 251,17 278,0 L320,0 320,180 Z"/>
+            <GeometryDrawing Brush="#4A916A" Geometry="M220,120 C252,91 279,98 278,122 C277,145 248,151 220,120 Z"/>
+            <GeometryDrawing Brush="#7CB47C" Geometry="M215,70 C239,40 266,46 267,68 C266,91 241,97 215,70 Z"/>
+            <GeometryDrawing Brush="#D1D98D" Geometry="M157,25 L208,25 208,31 157,31 Z"/>
+            <GeometryDrawing Brush="#B8DFAF" Geometry="M145,62 L217,62 217,68 145,68 Z"/>
+            <GeometryDrawing Brush="#D1D98D" Geometry="M151,103 L222,103 222,109 151,109 Z"/>
+            <GeometryDrawing Brush="#B8DFAF" Geometry="M154,145 L211,145 211,151 154,151 Z"/>
+            <GeometryDrawing Brush="#D5E8B4" Geometry="M30,28 A10,10 0 1 1 10,28 A10,10 0 1 1 30,28 Z"/>
+            <GeometryDrawing Brush="#B8DFAF" Geometry="M296,35 A6,6 0 1 1 284,35 A6,6 0 1 1 296,35 Z"/>
+        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+        <DrawingImage x:Key="NewsFestivalArt"><DrawingImage.Drawing><DrawingGroup>
+            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#36254C"/><GradientStop Color="#27233E" Offset=".55"/><GradientStop Color="#111523" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Brush="#EAA56F" Geometry="M78,58 L78,12 82,12 82,58 112,22 115,25 85,62 133,55 134,59 86,66 121,94 118,97 82,70 60,112 56,110 77,68 28,84 27,80 75,64 45,31 48,28 Z"/>
+            <GeometryDrawing Brush="#C49BEA" Geometry="M228,58 L228,20 232,20 232,58 257,32 260,35 235,62 274,56 275,60 236,66 266,92 263,96 232,70 212,105 208,103 227,69 190,81 189,77 224,64 201,38 204,35 Z"/>
+            <GeometryDrawing Brush="#FFE0A6" Geometry="M152,34 L155,43 164,46 155,49 152,58 149,49 140,46 149,43 Z"/>
+            <GeometryDrawing Brush="#141728" Geometry="M0,140 L320,140 320,180 0,180 Z"/>
+            <GeometryDrawing Brush="#202033" Geometry="M0,158 L62,138 118,153 173,133 230,152 286,137 320,149 320,180 0,180 Z"/>
+        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+        <DrawingImage x:Key="ShopPrivilegesArt"><DrawingImage.Drawing><DrawingGroup>
+            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#7F213D"/><GradientStop Color="#3D1A31" Offset=".54"/><GradientStop Color="#141521" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Brush="#A7435D" Geometry="M248,12 L286,27 280,82 C275,117 251,142 221,158 C191,142 167,117 162,82 L156,27 Z"/>
+            <GeometryDrawing Brush="#D99069" Geometry="M248,28 L273,38 269,79 C265,103 248,123 221,138 C194,123 177,103 173,79 L169,38 Z"/>
+            <GeometryDrawing Brush="#FFE2A3" Geometry="M221,50 L231,75 258,77 237,94 244,121 221,105 198,121 205,94 184,77 211,75 Z"/>
+            <GeometryDrawing Brush="#9E3C58" Geometry="M30,136 L55,68 80,108 105,53 130,136 Z"/>
+            <GeometryDrawing Brush="#E9A06E" Geometry="M48,124 L55,103 64,117 73,92 91,124 Z"/>
+        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+        <DrawingImage x:Key="ShopCurrencyArt"><DrawingImage.Drawing><DrawingGroup>
+            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#183B5A"/><GradientStop Color="#162B44" Offset=".55"/><GradientStop Color="#101523" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Brush="#8B6B42" Geometry="M295,93 A65,38 0 1 1 165,93 A65,38 0 1 1 295,93 Z"/>
+            <GeometryDrawing Brush="#D8AD65" Geometry="M295,80 A65,38 0 1 1 165,80 A65,38 0 1 1 295,80 Z"/>
+            <GeometryDrawing Brush="#F0D18A" Geometry="M278,80 A48,27 0 1 1 182,80 A48,27 0 1 1 278,80 Z"/>
+            <GeometryDrawing Brush="#C28C4B" Geometry="M259,80 A29,17 0 1 1 201,80 A29,17 0 1 1 259,80 Z"/>
+            <GeometryDrawing Brush="#796044" Geometry="M171,128 A47,27 0 1 1 77,128 A47,27 0 1 1 171,128 Z"/>
+            <GeometryDrawing Brush="#D4A65F" Geometry="M171,117 A47,27 0 1 1 77,117 A47,27 0 1 1 171,117 Z"/>
+            <GeometryDrawing Brush="#F0D18A" Geometry="M156,117 A32,18 0 1 1 92,117 A32,18 0 1 1 156,117 Z"/>
+            <GeometryDrawing Brush="#B47A3D" Geometry="M140,117 A16,9 0 1 1 108,117 A16,9 0 1 1 140,117 Z"/>
+            <GeometryDrawing Brush="#A6D4FF" Geometry="M39,36 L43,46 53,50 43,54 39,64 35,54 25,50 35,46 Z"/>
+        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+        <DrawingImage x:Key="ShopKitsArt"><DrawingImage.Drawing><DrawingGroup>
+            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#43315F"/><GradientStop Color="#2A2548" Offset=".55"/><GradientStop Color="#111523" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Brush="#C6A7E7" Geometry="M170,55 L248,26 300,56 223,87 Z"/>
+            <GeometryDrawing Brush="#775A9E" Geometry="M170,55 L223,87 223,157 170,124 Z"/>
+            <GeometryDrawing Brush="#9B79C2" Geometry="M223,87 L300,56 300,125 223,157 Z"/>
+            <GeometryDrawing Brush="#E7D2FF" Geometry="M170,55 L223,87 300,56 223,87 223,157 217,154 217,87 Z"/>
+            <GeometryDrawing Brush="#F6D38A" Geometry="M206,41 L230,33 256,46 232,56 Z"/>
+            <GeometryDrawing Brush="#7D5B9C" Geometry="M48,128 L100,104 144,128 92,151 Z"/>
+            <GeometryDrawing Brush="#4C3D72" Geometry="M48,128 L92,151 92,174 48,151 Z"/>
+            <GeometryDrawing Brush="#6A4D8A" Geometry="M92,151 L144,128 144,151 92,174 Z"/>
+        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
+
+        <DrawingImage x:Key="ShopPassArt"><DrawingImage.Drawing><DrawingGroup>
+            <GeometryDrawing Geometry="M0,0 L320,0 320,180 0,180 Z"><GeometryDrawing.Brush><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#674126"/><GradientStop Color="#3E2A29" Offset=".52"/><GradientStop Color="#141823" Offset="1"/></LinearGradientBrush></GeometryDrawing.Brush></GeometryDrawing>
+            <GeometryDrawing Brush="#9D633A" Geometry="M225,20 L242,56 282,62 253,91 260,132 225,112 190,132 197,91 168,62 208,56 Z"/>
+            <GeometryDrawing Brush="#F1BC76" Geometry="M225,34 L238,61 268,66 246,87 251,116 225,102 199,116 204,87 182,66 212,61 Z"/>
+            <GeometryDrawing Brush="#FFE0A5" Geometry="M225,49 L233,70 255,72 239,87 243,109 225,97 207,109 211,87 195,72 217,70 Z"/>
+            <GeometryDrawing Brush="#291F24" Geometry="M40,142 L280,142 280,180 40,180 Z"/>
+        </DrawingGroup></DrawingImage.Drawing></DrawingImage>
         <Style TargetType="TextBox">
             <Setter Property="Background" Value="#11131C"/>
             <Setter Property="Foreground" Value="#FFF6F8"/>
@@ -184,8 +278,8 @@
 
             <Grid x:Name="DashboardView" Visibility="Collapsed" Margin="0" Panel.ZIndex="2" IsEnabled="True" IsHitTestVisible="True" Opacity="1">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="250"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                <Image Grid.Column="1" Panel.ZIndex="-2" Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity="0.42" IsHitTestVisible="False"/>
-                <Border Grid.Column="1" Panel.ZIndex="-1" Background="#45080A11" IsHitTestVisible="False"/>
+                <Image Grid.Column="1" Panel.ZIndex="-2" Source="{StaticResource WorldBackgroundArt}" Stretch="UniformToFill" Opacity="0.92" IsHitTestVisible="False"/>
+                <Border Grid.Column="1" Panel.ZIndex="-1" Background="#18080A11" IsHitTestVisible="False"/>
                 <Border Grid.Column="0" Panel.ZIndex="0" Background="#E60B0D14" BorderBrush="#4B1E31" BorderThickness="0,0,1,0" Padding="17,18">
                     <DockPanel>
                         <StackPanel DockPanel.Dock="Top">
@@ -253,7 +347,7 @@
                             <UniformGrid Columns="3" Margin="0,0,0,16">
                                 <Border Background="#20141D" BorderBrush="#81304B" BorderThickness="1" CornerRadius="14" Padding="0" Margin="0,0,7,0" MinHeight="154" ClipToBounds="True">
                                     <Grid>
-                                        <Image Source="{StaticResource NewsSeasonArt}" Stretch="UniformToFill" Opacity=".95" IsHitTestVisible="False"/><Border Background="#650D0B13" IsHitTestVisible="False"/>
+                                        <Image Source="{StaticResource NewsSeasonArt}" Stretch="UniformToFill" Opacity=".95" IsHitTestVisible="False"/><Border Background="#350D0B13" IsHitTestVisible="False"/>
                                         <StackPanel VerticalAlignment="Bottom" Margin="16">
                                             <TextBlock Text="СЕЗОН  /  BATTLE ROYALE" Foreground="#FF728B" FontSize="9" FontWeight="Bold"/>
                                             <TextBlock Text="Багровый рассвет" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
@@ -264,7 +358,7 @@
                                 <Border Background="#191725" BorderBrush="#59406F" BorderThickness="1" CornerRadius="14" Padding="0" Margin="4,0,4,0" MinHeight="154" ClipToBounds="True">
                                     <Grid>
                                         <Image Source="{StaticResource NewsGeneticsArt}" Stretch="UniformToFill" Opacity=".95" IsHitTestVisible="False"/><Border Background="#650D0B13" IsHitTestVisible="False"/>
-                                        <StackPanel VerticalAlignment="Bottom">
+                                        <StackPanel VerticalAlignment="Bottom" Margin="16">
                                             <TextBlock Text="ОБНОВЛЕНИЕ  /  GAMEPLAY" Foreground="#D7A5FF" FontSize="9" FontWeight="Bold"/>
                                             <TextBlock Text="Генетика растений" Foreground="#FFF2F5" FontSize="15" FontWeight="Bold" Margin="0,6,0,3"/>
                                             <TextBlock Text="Новая система селекции и развития" Foreground="#C4AEB9" FontSize="10" TextWrapping="Wrap"/>
@@ -386,7 +480,7 @@
                 <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
                 <Border Height="142" Background="#21131F" BorderBrush="#713047" BorderThickness="1" CornerRadius="16" Padding="22" Margin="0,0,0,16" ClipToBounds="True">
                     <Grid>
-                        <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-world-bg.jpg" Stretch="UniformToFill" Opacity=".42" IsHitTestVisible="False"/>
+                        <Image Source="{StaticResource WorldBackgroundArt}" Stretch="UniformToFill" Opacity=".42" IsHitTestVisible="False"/>
                         <Border Background="#420B0B13" IsHitTestVisible="False"/>
                         <Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="145" Height="145" Opacity=".20" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,26,0"/>
                         <StackPanel VerticalAlignment="Center">
@@ -459,25 +553,25 @@
                     <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                     <Border x:Name="ShopPrivilegeCard" Background="#1B1520" BorderBrush="#793149" BorderThickness="1" CornerRadius="16" Padding="0" Margin="0,0,8,8" ClipToBounds="True">
                         <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <Grid><Image Source="{StaticResource ShopPrivilegesArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#48240D25" IsHitTestVisible="False"/><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="92" Height="92" Opacity=".34" HorizontalAlignment="Right" Margin="0,8,18,0"/><TextBlock Text="01  /  VIP ACCESS" Foreground="#FF9AAC" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <Grid><Image Source="{StaticResource ShopPrivilegesArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#30240D25" IsHitTestVisible="False"/><Image Source="/BloodrusherLauncher;component/Assets/bloodrusher-emblem.png" Width="92" Height="92" Opacity=".34" HorizontalAlignment="Right" Margin="0,8,18,0" IsHitTestVisible="False"/><TextBlock Text="01  /  VIP ACCESS" Foreground="#FF9AAC" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
                             <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Привилегии" FontSize="20" FontWeight="Bold"/><TextBlock Text="Особые возможности и расширенные права на сервере." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button x:Name="ShopDetailsButton1" Content="ПОДРОБНЕЕ" Height="34" Width="120" Tag="Привилегии" Background="#40303A" Click="ShopDetailsButton_Click"/><Button x:Name="ShopBuyButton1" Content="СКОРО" Height="34" Width="95" Margin="8,0,0,0" Background="#302A32" IsEnabled="False" ToolTip="Платёжный API ещё не подключён."/></WrapPanel></StackPanel>
                         </Grid>
                     </Border>
                     <Border x:Name="ShopCurrencyCard" Grid.Column="1" Background="#17131D" BorderBrush="#633044" BorderThickness="1" CornerRadius="16" Padding="0" Margin="8,0,0,8" ClipToBounds="True">
                         <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <Grid><Image Source="{StaticResource ShopCurrencyArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#4717253A" IsHitTestVisible="False"/><TextBlock Text="◈" FontSize="72" Foreground="#9EC8FF" Opacity=".65" HorizontalAlignment="Right" Margin="0,-7,22,0"/><TextBlock Text="02  /  CURRENCY" Foreground="#A9CFFF" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <Grid><Image Source="{StaticResource ShopCurrencyArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#3017253A" IsHitTestVisible="False"/><TextBlock Text="◈" FontSize="72" Foreground="#9EC8FF" Opacity=".65" HorizontalAlignment="Right" Margin="0,-7,22,0"/><TextBlock Text="02  /  CURRENCY" Foreground="#A9CFFF" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
                             <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Монеты Bloodrusher" FontSize="20" FontWeight="Bold"/><TextBlock Text="Внутриигровая валюта для покупок и улучшений." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button x:Name="ShopDetailsButton2" Content="ПОДРОБНЕЕ" Height="34" Width="120" Tag="Валюта Bloodrusher" Background="#40303A" Click="ShopDetailsButton_Click"/><Button x:Name="ShopBuyButton2" Content="СКОРО" Height="34" Width="95" Margin="8,0,0,0" Background="#302A32" IsEnabled="False" ToolTip="Платёжный API ещё не подключён."/></WrapPanel></StackPanel>
                         </Grid>
                     </Border>
                     <Border x:Name="ShopKitsCard" Grid.Row="1" Background="#171923" BorderBrush="#493B62" BorderThickness="1" CornerRadius="16" Padding="0" Margin="0,8,8,0" ClipToBounds="True">
                         <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <Grid><Image Source="{StaticResource ShopKitsArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#48241A35" IsHitTestVisible="False"/><TextBlock Text="✦" FontFamily="Segoe UI Symbol" FontSize="76" Foreground="#D8A5FF" Opacity=".8" HorizontalAlignment="Right" Margin="0,0,22,0"/><TextBlock Text="03  /  STARTER KITS" Foreground="#D8A5FF" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <Grid><Image Source="{StaticResource ShopKitsArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#30241A35" IsHitTestVisible="False"/><TextBlock Text="✦" FontFamily="Segoe UI Symbol" FontSize="76" Foreground="#D8A5FF" Opacity=".8" HorizontalAlignment="Right" Margin="0,0,22,0"/><TextBlock Text="03  /  STARTER KITS" Foreground="#D8A5FF" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
                             <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Стартовые комплекты" FontSize="20" FontWeight="Bold"/><TextBlock Text="Комплекты предметов и бонусов для игры." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button x:Name="ShopDetailsButton3" Content="ПОДРОБНЕЕ" Height="34" Width="120" Tag="Стартовые наборы" Background="#40303A" Click="ShopDetailsButton_Click"/><Button x:Name="ShopBuyButton3" Content="СКОРО" Height="34" Width="95" Margin="8,0,0,0" Background="#302A32" IsEnabled="False" ToolTip="Платёжный API ещё не подключён."/></WrapPanel></StackPanel>
                         </Grid>
                     </Border>
                     <Border x:Name="ShopPassCard" Grid.Row="1" Grid.Column="1" Background="#1C151D" BorderBrush="#75462F" BorderThickness="1" CornerRadius="16" Padding="0" Margin="8,8,0,0" ClipToBounds="True">
                         <Grid><Grid.RowDefinitions><RowDefinition Height="112"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                            <Grid><Image Source="{StaticResource ShopPassArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#48303218" IsHitTestVisible="False"/><TextBlock Text="★" FontSize="70" Foreground="#F6B879" Opacity=".72" HorizontalAlignment="Right" Margin="0,-6,25,0"/><TextBlock Text="04  /  SEASON PASS" Foreground="#F6B879" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
+                            <Grid><Image Source="{StaticResource ShopPassArt}" Stretch="UniformToFill" Opacity=".98" IsHitTestVisible="False"/><Border Background="#30303218" IsHitTestVisible="False"/><TextBlock Text="★" FontSize="70" Foreground="#F6B879" Opacity=".72" HorizontalAlignment="Right" Margin="0,-6,25,0"/><TextBlock Text="04  /  SEASON PASS" Foreground="#F6B879" FontSize="10" FontWeight="Bold" VerticalAlignment="Bottom" Margin="18,0,0,14"/></Grid>
                             <StackPanel Grid.Row="1" Margin="18,12,18,16"><TextBlock Text="Сезонные награды" FontSize="20" FontWeight="Bold"/><TextBlock Text="Сезонные задания и награды за прогресс." Foreground="#B9AAB1" TextWrapping="Wrap" FontSize="11" Margin="0,5,0,10"/><WrapPanel><Button x:Name="ShopDetailsButton4" Content="ПОДРОБНЕЕ" Height="34" Width="120" Tag="Сезонный пропуск" Background="#40303A" Click="ShopDetailsButton_Click"/><Button x:Name="ShopBuyButton4" Content="СКОРО" Height="34" Width="95" Margin="8,0,0,0" Background="#302A32" IsEnabled="False" ToolTip="Платёжный API ещё не подключён."/></WrapPanel></StackPanel>
                         </Grid>
                     </Border>
