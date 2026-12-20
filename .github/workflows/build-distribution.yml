@@ -59,12 +59,27 @@ jobs:
             throw "Launcher startup XAML must not instantiate CroppedBitmap resources."
           }
           [xml]$null = $xaml
+      - name: Validate launcher XAML and button wiring
+        shell: pwsh
+        run: |
+          [xml]$xaml = Get-Content "BloodrusherLauncher/MainWindow.xaml" -Raw
+          $buttons = $xaml.SelectNodes("//*[local-name()='Button']")
+          foreach ($button in $buttons) {
+            $click = $button.GetAttribute("Click")
+            $disabled = $button.GetAttribute("IsEnabled") -eq "False"
+            if ([string]::IsNullOrWhiteSpace($click) -and -not $disabled) {
+              $name = $button.GetAttribute("Name")
+              if ([string]::IsNullOrWhiteSpace($name)) { $name = "unnamed button" }
+              throw "Interactive button has no Click handler: $name"
+            }
+          }
+          Write-Host ("Validated " + $buttons.Count + " button declarations.")
       - name: Publish main launcher
         shell: pwsh
         run: |
           dotnet publish BloodrusherLauncher/BloodrusherLauncher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -o dist/launcher
           if (!(Test-Path "dist/launcher/BloodrusherLauncher.exe")) { throw "Launcher executable was not produced." }
-      - name: Smoke test WPF launcher startup
+      - name: Smoke test WPF launcher interactions
         shell: pwsh
         run: |
           $logDirectory = Join-Path $env:LOCALAPPDATA "Bloodrusher"
@@ -72,43 +87,39 @@ jobs:
           New-Item -ItemType Directory -Force -Path $logDirectory | Out-Null
           Remove-Item $logFile -Force -ErrorAction SilentlyContinue
 
-          $process = Start-Process -FilePath "dist/launcher/BloodrusherLauncher.exe" -PassThru
+          $process = Start-Process -FilePath "dist/launcher/BloodrusherLauncher.exe" -ArgumentList "--ui-smoke-test" -PassThru
           try {
-            $deadline = (Get-Date).AddSeconds(25)
+            $deadline = (Get-Date).AddSeconds(30)
             $startupLog = ""
-            $initialized = $false
-            $interactive = $false
+            $passed = $false
 
             do {
               Start-Sleep -Milliseconds 500
               if (Test-Path $logFile) {
                 $startupLog = Get-Content $logFile -Raw
-                if ($startupLog -match "UI interaction probe" -and $startupLog -match "hit inside expected control: True" -and $startupLog -match "target enabled: True") {
-                  $interactive = $true
+                if ($startupLog -match "UI smoke test FAILED") {
+                  throw ("Launcher UI test failed: " + $startupLog)
+                }
+                if ($startupLog -match "UI smoke test passed" -and $startupLog -match "hit inside expected control: True") {
+                  $passed = $true
                   break
                 }
                 if ($startupLog -match "Dispatcher unhandled exception|MainWindow constructor failed|AppDomain unhandled exception") {
                   throw ("Launcher reported a startup exception: " + $startupLog)
                 }
-                if ($startupLog -match "MainWindow XAML initialized") {
-                  $initialized = $true
-                }
               }
 
               $process.Refresh()
-              if ($process.HasExited) {
-                throw ("Launcher exited before the window became interactive. Exit code: " + $process.ExitCode + " " + $startupLog)
+              if ($process.HasExited -and -not $passed) {
+                throw ("Launcher exited before UI tests passed. Exit code: " + $process.ExitCode + " " + $startupLog)
               }
             } while ((Get-Date) -lt $deadline)
 
-            if (-not $initialized) {
-              throw ("Launcher did not initialize MainWindow within 25 seconds. " + $startupLog)
-            }
-            if (-not $interactive) {
-              throw ("Launcher UI did not pass its WPF hit-test/interactivity probe. " + $startupLog)
+            if (-not $passed) {
+              throw ("Launcher did not pass startup, input and page-flow tests within 30 seconds. " + $startupLog)
             }
 
-            Write-Host "WPF startup and input hit-test smoke test passed."
+            Write-Host "WPF UI integration test passed: startup, hit testing, navigation, shop filters, RAM controls, carousel, images and busy state."
           }
           finally {
             $process.Refresh()

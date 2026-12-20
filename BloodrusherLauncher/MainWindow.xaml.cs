@@ -29,7 +29,16 @@ public partial class MainWindow : Window
     private string _theme = "crimson";
     private string _language = "ru";
     private bool _loadingSettings;
+    private bool _syncingRamControls;
+    private int _heroSlideIndex;
     private List<PlayerProfile> _profiles = [];
+
+    private static readonly (string Eyebrow, string Title, string Subtitle, string ImageKey)[] HeroSlides =
+    [
+        ("НОВЫЙ СЕЗОН", "BATTLE ROYALE", "СЕЗОН VII — «БАГРОВЫЙ РАССВЕТ»", "NewsSeasonArt"),
+        ("ОБНОВЛЕНИЕ ИГРОВОГО МИРА", "ГЕНЕТИКА РАСТЕНИЙ", "Селекция, наследование генов и развитие игровых культур.", "NewsGeneticsArt"),
+        ("СОБЫТИЯ СЕРВЕРА", "НОВЫЕ ВОЗМОЖНОСТИ", "Испытания, награды и новые игровые активности.", "NewsFestivalArt")
+    ];
 
     public MainWindow()
     {
@@ -40,6 +49,7 @@ public partial class MainWindow : Window
             App.WriteDiagnostic("MainWindow XAML initialized");
 
             InitializeSettings();
+            UpdateHeroSlide();
             App.WriteDiagnostic("Launcher settings initialized",
                 details: $"Game folder: {_gamePath}; RAM: {_maximumRamMb} MB; theme: {_theme}");
 
@@ -52,6 +62,59 @@ public partial class MainWindow : Window
             App.WriteDiagnostic("MainWindow constructor failed", ex);
             throw;
         }
+    }
+
+    private void ToggleMaximizeButton_Click(object sender, RoutedEventArgs e)
+    {
+        WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        UpdateMaximizeButton();
+    }
+
+    private void MainWindow_StateChanged(object? sender, EventArgs e) => UpdateMaximizeButton();
+
+    private void UpdateMaximizeButton()
+    {
+        if (MaximizeWindowButton is null) return;
+        var maximized = WindowState == WindowState.Maximized;
+        MaximizeWindowButton.Content = maximized ? "❐" : "□";
+        MaximizeWindowButton.ToolTip = maximized ? "Восстановить окно" : "Развернуть окно";
+    }
+
+    private void HeaderAccountButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (DashboardView.Visibility == Visibility.Visible)
+            ProfilesNavButton_Click(sender, e);
+        else
+            LoginBox.Focus();
+    }
+
+    private void HeroPreviousButton_Click(object sender, RoutedEventArgs e)
+    {
+        _heroSlideIndex = (_heroSlideIndex - 1 + HeroSlides.Length) % HeroSlides.Length;
+        UpdateHeroSlide();
+    }
+
+    private void HeroNextButton_Click(object sender, RoutedEventArgs e)
+    {
+        _heroSlideIndex = (_heroSlideIndex + 1) % HeroSlides.Length;
+        UpdateHeroSlide();
+    }
+
+    private void UpdateHeroSlide()
+    {
+        if (HeroSlides.Length == 0 || HeroBackgroundImage is null) return;
+        var slide = HeroSlides[_heroSlideIndex];
+        HeroEyebrowText.Text = slide.Eyebrow;
+        HeroTitleText.Text = slide.Title;
+        HeroSubtitleText.Text = slide.Subtitle;
+        HeroBackgroundImage.Source = FindResource(slide.ImageKey) as System.Windows.Media.ImageSource;
+        HeroSlideIndicator.Text = $"{_heroSlideIndex + 1:00} / {HeroSlides.Length:00}";
+    }
+
+    private void HeroActionButton_Click(object sender, RoutedEventArgs e)
+    {
+        ShopNavButton_Click(sender, e);
+        ShopMessage.Text = "Открыта витрина Bloodrusher. Покупки появятся после подключения платёжного API.";
     }
 
     private void Header_DragMove(object sender, System.Windows.Input.MouseButtonEventArgs e)
@@ -80,6 +143,13 @@ public partial class MainWindow : Window
     private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
     {
         App.WriteDiagnostic("MainWindow Loaded event fired");
+
+        if (Environment.GetCommandLineArgs().Any(arg => arg.Equals("--ui-smoke-test", StringComparison.OrdinalIgnoreCase)))
+        {
+            RunUiSmokeTest();
+            return;
+        }
+
         var saved = SessionStore.Load();
         _token = saved?.Token;
         _savedLogin = saved?.Login;
@@ -117,10 +187,16 @@ public partial class MainWindow : Window
     {
         _loadingSettings = true;
         var totalRamMb = GetTotalPhysicalMemoryMb();
-        var safeMaximum = Math.Max(1024, totalRamMb - 2048);
-        RamSlider.Maximum = Math.Min(16384, safeMaximum);
-        var choices = new[] { 1024, 2048, 3072, 4096, 5120, 6144, 8192, 10240, 12288, 14336, 16384 }
-            .Where(v => v <= RamSlider.Maximum).ToArray();
+        var safeMaximum = Math.Min(16384, Math.Max(1024, totalRamMb - 2048));
+        var choices = new[] { 1024, 2048, 3072, 4096, 5120, 6144, 7168, 8192, 9216, 10240, 11264, 12288, 13312, 14336, 15360, 16384 }
+            .Where(v => v <= safeMaximum).ToArray();
+        if (choices.Length == 0) choices = [1024];
+
+        RamSlider.Minimum = choices[0];
+        RamSlider.Maximum = choices[^1];
+        RamSlider.TickFrequency = 1024;
+        RamSlider.IsSnapToTickEnabled = true;
+
         foreach (var value in choices)
             RamCombo.Items.Add(new ComboBoxItem { Content = (value / 1024.0).ToString("0.#") + " ГБ", Tag = value });
 
@@ -132,18 +208,19 @@ public partial class MainWindow : Window
         }
         catch { }
         _gamePath = string.IsNullOrWhiteSpace(settings.GamePath) ? Path.Combine(_root, "game") : settings.GamePath;
-        _theme = settings.Theme is "crimson" or "dark" or "light" ? settings.Theme : "crimson";
+        // Only the Crimson theme is implemented in this release.
+        _theme = "crimson";
         _language = "ru";
-        _maximumRamMb = Math.Clamp(settings.MaximumRamMb, 1024, (int)RamSlider.Maximum);
-        var selected = RamCombo.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == _maximumRamMb)
-            ?? RamCombo.Items.Cast<ComboBoxItem>().LastOrDefault();
+        var requestedRam = Math.Clamp(settings.MaximumRamMb, (int)RamSlider.Minimum, (int)RamSlider.Maximum);
+        var selected = RamCombo.Items.Cast<ComboBoxItem>()
+            .OrderBy(item => Math.Abs((int)item.Tag - requestedRam))
+            .FirstOrDefault();
         if (selected is not null)
         {
             RamCombo.SelectedItem = selected;
             _maximumRamMb = (int)selected.Tag;
             RamSlider.Value = _maximumRamMb;
         }
-        GameFolderPathBox.Text = _gamePath;
         GameFolderPathBox.Text = _gamePath;
         LanguageCombo.SelectedIndex = 0;
         ApplyTheme(_theme);
@@ -248,10 +325,19 @@ public partial class MainWindow : Window
             ProfilesCombo.SelectedItem = selected;
     }
 
+    private static bool IsValidProfileNickname(string nickname) =>
+        System.Text.RegularExpressions.Regex.IsMatch(nickname, @"^[A-Za-z0-9_]{3,16}$");
+
     private async void ProfileCreateButton_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
         var nickname = ProfileNewNicknameBox.Text.Trim();
+        if (!IsValidProfileNickname(nickname))
+        {
+            ProfilePageMessage.Text = "Ник должен содержать 3–16 латинских букв, цифр или подчёркиваний.";
+            ProfileNewNicknameBox.Focus();
+            return;
+        }
         SetBusy(true);
         try
         {
@@ -396,23 +482,38 @@ public partial class MainWindow : Window
         ShopCurrencyCard.Visibility = selected is null || selected == ShopCurrencyCard ? Visibility.Visible : Visibility.Collapsed;
         ShopKitsCard.Visibility = selected is null || selected == ShopKitsCard ? Visibility.Visible : Visibility.Collapsed;
         ShopPassCard.Visibility = selected is null || selected == ShopPassCard ? Visibility.Visible : Visibility.Collapsed;
-        ShopMessage.Text = "Покупки не выполняются: в текущем API отсутствуют каталог, корзина и платёжные методы.";
+
+        var active = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(151, 23, 58));
+        var inactive = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromRgb(64, 48, 58));
+        ShopAllButton.Background = selected is null ? active : inactive;
+        ShopPrivilegesButton.Background = selected == ShopPrivilegeCard ? active : inactive;
+        ShopCurrencyButton.Background = selected == ShopCurrencyCard ? active : inactive;
+        ShopKitsButton.Background = selected == ShopKitsCard ? active : inactive;
+        ShopPassButton.Background = selected == ShopPassCard ? active : inactive;
+        ShopMessage.Text = selected is null
+            ? "Выберите раздел, чтобы отфильтровать витрину."
+            : "Показан раздел: " + (selected == ShopPrivilegeCard ? "Привилегии"
+                : selected == ShopCurrencyCard ? "Валюта"
+                : selected == ShopKitsCard ? "Наборы" : "Боевой пропуск") + ".";
     }
 
     private void ShopDetailsButton_Click(object sender, RoutedEventArgs e)
     {
-        ShopMessage.Text = "Карточка раздела выбрана. Для подробностей и покупки требуется подключить серверный API магазина.";
-    }
-
-    private void ShopPurchaseButton_Click(object sender, RoutedEventArgs e)
-    {
-        ShopMessage.Text = "Покупка не отправлена: API магазина и платёжная интеграция ещё не реализованы. Деньги не списываются.";
+        var item = (sender as FrameworkElement)?.Tag?.ToString() ?? "выбранный раздел";
+        ShopMessage.Text = $"«{item}»: подробное описание и состав появятся после подключения каталога магазина.";
     }
 
     private void CopyServerAddressButton_Click(object sender, RoutedEventArgs e)
     {
-        Clipboard.SetText($"{ServerAddress}:{ServerPort}");
-        ServerStatusLabel.Text = "Адрес сервера скопирован.";
+        try
+        {
+            Clipboard.SetText($"{ServerAddress}:{ServerPort}");
+            ServerStatusLabel.Text = "Адрес сервера скопирован.";
+        }
+        catch (Exception ex)
+        {
+            ServerStatusLabel.Text = "Не удалось скопировать адрес: " + ex.Message;
+        }
     }
 
     private async void CheckServerButton_Click(object sender, RoutedEventArgs e)
@@ -420,6 +521,8 @@ public partial class MainWindow : Window
         if (_busy) return;
         _busy = true;
         CheckServerButton.IsEnabled = false;
+        var originalCaption = CheckServerButton.Content;
+        CheckServerButton.Content = "ПРОВЕРКА...";
         var timer = Stopwatch.StartNew();
         try
         {
@@ -440,6 +543,7 @@ public partial class MainWindow : Window
         {
             _busy = false;
             CheckServerButton.IsEnabled = true;
+            CheckServerButton.Content = originalCaption;
         }
     }
 
@@ -541,18 +645,36 @@ public partial class MainWindow : Window
 
     private void RamSlider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_loadingSettings || RamCombo is null) return;
-        var value = (int)Math.Round(RamSlider.Value / 512.0) * 512;
-        var item = RamCombo.Items.Cast<ComboBoxItem>().FirstOrDefault(i => (int)i.Tag == value);
-        if (item is not null) RamCombo.SelectedItem = item;
+        if (_loadingSettings || _syncingRamControls || RamCombo is null || RamCombo.Items.Count == 0) return;
+
+        var item = RamCombo.Items.Cast<ComboBoxItem>()
+            .OrderBy(option => Math.Abs((int)option.Tag - e.NewValue))
+            .First();
+        _syncingRamControls = true;
+        try
+        {
+            RamCombo.SelectedItem = item;
+            _maximumRamMb = (int)item.Tag;
+            RamSlider.Value = _maximumRamMb;
+        }
+        finally { _syncingRamControls = false; }
+
         UpdateRamLabel();
     }
 
     private void RamCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_loadingSettings || RamCombo.SelectedItem is not ComboBoxItem item || item.Tag is not int value) return;
-        _maximumRamMb = value;
-        RamSlider.Value = value;
+        if (_loadingSettings || _syncingRamControls ||
+            RamCombo.SelectedItem is not ComboBoxItem item || item.Tag is not int value) return;
+
+        _syncingRamControls = true;
+        try
+        {
+            _maximumRamMb = value;
+            RamSlider.Value = value;
+        }
+        finally { _syncingRamControls = false; }
+
         UpdateRamLabel();
     }
 
@@ -607,6 +729,116 @@ public partial class MainWindow : Window
         var targetType = target?.GetType().FullName ?? "unknown";
         App.WriteDiagnostic("Mouse input reached MainContentRoot",
             details: $"Target: {targetType}; Window enabled: {IsEnabled}; root enabled: {MainContentRoot.IsEnabled}; root hit-test visible: {MainContentRoot.IsHitTestVisible}");
+    }
+
+    private void RunUiSmokeTest()
+    {
+        try
+        {
+            AuthView.Visibility = Visibility.Visible;
+            DashboardView.Visibility = Visibility.Collapsed;
+            ShowAuth();
+            if (!LoginBox.IsEnabled || !PasswordBox.IsEnabled || !AuthActionButton.IsEnabled)
+                throw new InvalidOperationException("Authentication controls are not enabled.");
+
+            // This test uses local UI actions only; it never contacts the live API or starts Minecraft.
+            AuthView.Visibility = Visibility.Collapsed;
+            DashboardView.Visibility = Visibility.Visible;
+            MainContentRoot.IsEnabled = true;
+            MainContentRoot.IsHitTestVisible = true;
+            SetBusy(false);
+            ShowHomePage();
+
+            RaiseSmokeClick(ProfilesNavButton);
+            EnsurePageVisible(ProfilePage, "Profile");
+            RaiseSmokeClick(ShopNavButton);
+            EnsurePageVisible(ShopPage, "Shop");
+            RaiseSmokeClick(ShopPrivilegesButton);
+            if (ShopPrivilegeCard.Visibility != Visibility.Visible ||
+                ShopCurrencyCard.Visibility != Visibility.Collapsed ||
+                ShopKitsCard.Visibility != Visibility.Collapsed ||
+                ShopPassCard.Visibility != Visibility.Collapsed)
+                throw new InvalidOperationException("Shop category filter did not isolate the selected category.");
+
+            RaiseSmokeClick(ShopAllButton);
+            if (ShopPrivilegeCard.Visibility != Visibility.Visible ||
+                ShopCurrencyCard.Visibility != Visibility.Visible ||
+                ShopKitsCard.Visibility != Visibility.Visible ||
+                ShopPassCard.Visibility != Visibility.Visible)
+                throw new InvalidOperationException("Shop 'All sections' filter did not restore every card.");
+
+            RaiseSmokeClick(ShopDetailsButton1);
+            if (!ShopMessage.Text.Contains("Привилегии", StringComparison.Ordinal))
+                throw new InvalidOperationException("Shop details button did not show contextual information.");
+
+            RaiseSmokeClick(SettingsNavButton);
+            EnsurePageVisible(SettingsPage, "Settings");
+
+            if (RamCombo.Items.Count == 0)
+                throw new InvalidOperationException("RAM selector contains no valid options.");
+            RamCombo.SelectedIndex = RamCombo.Items.Count - 1;
+            var expectedRam = (int)((ComboBoxItem)RamCombo.SelectedItem).Tag;
+            if (_maximumRamMb != expectedRam || (int)RamSlider.Value != expectedRam)
+                throw new InvalidOperationException("RAM slider and selector became out of sync.");
+            RamSlider.Value = RamSlider.Minimum;
+            var minRam = (int)((ComboBoxItem)RamCombo.Items[0]).Tag;
+            if (_maximumRamMb != minRam || RamCombo.SelectedItem != RamCombo.Items[0])
+                throw new InvalidOperationException("RAM slider did not select the nearest supported option.");
+
+            RaiseSmokeClick(HeaderAccountButton);
+            EnsurePageVisible(ProfilePage, "Header account navigation");
+            RaiseSmokeClick(HomeNavButton);
+            EnsurePageVisible(HomePage, "Home");
+            RaiseSmokeClick(HeroNextButton);
+            if (_heroSlideIndex != 1 || !HeroTitleText.Text.Contains("ГЕНЕТИКА", StringComparison.Ordinal))
+                throw new InvalidOperationException("Hero carousel next button did not change the slide.");
+            RaiseSmokeClick(HeroPreviousButton);
+            if (_heroSlideIndex != 0)
+                throw new InvalidOperationException("Hero carousel previous button did not restore the first slide.");
+
+            // A long download must not grey out or block the whole interface.
+            SetBusy(true);
+            if (!HomeNavButton.IsEnabled || !SettingsNavButton.IsEnabled || !MainContentRoot.IsEnabled ||
+                PlayButton.IsEnabled)
+                throw new InvalidOperationException("Busy state blocked navigation or failed to disable the active action.");
+            SetBusy(false);
+
+            ValidateImageResources();
+            QueueInteractionProbe("dashboard");
+            App.WriteDiagnostic("UI smoke test passed", details:
+                "Authentication; navigation; shop filters/details; RAM synchronization; hero carousel; image resources; busy-state interactivity.");
+        }
+        catch (Exception ex)
+        {
+            App.WriteDiagnostic("UI smoke test FAILED", ex);
+        }
+    }
+
+    private static void RaiseSmokeClick(Button button)
+    {
+        if (!button.IsEnabled || !button.IsHitTestVisible)
+            throw new InvalidOperationException($"Button is not interactive: {button.Name}");
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent, button));
+    }
+
+    private static void EnsurePageVisible(FrameworkElement page, string pageName)
+    {
+        if (page.Visibility != Visibility.Visible || !page.IsEnabled || !page.IsHitTestVisible)
+            throw new InvalidOperationException($"{pageName} page did not become visible and interactive.");
+    }
+
+    private void ValidateImageResources()
+    {
+        foreach (var key in new[]
+        {
+            "NewsSeasonArt", "NewsGeneticsArt", "NewsFestivalArt",
+            "ShopPrivilegesArt", "ShopCurrencyArt", "ShopKitsArt", "ShopPassArt"
+        })
+        {
+            if (FindResource(key) is not System.Windows.Media.Imaging.BitmapSource image ||
+                image.PixelWidth <= 0 || image.PixelHeight <= 0)
+                throw new InvalidOperationException($"Image resource is missing or empty: {key}");
+        }
     }
 
     private void QueueInteractionProbe(string viewName)
@@ -671,7 +903,24 @@ public partial class MainWindow : Window
         if (_busy) return;
         var login = LoginBox.Text.Trim();
         var password = PasswordBox.Password;
+
+        if (!System.Text.RegularExpressions.Regex.IsMatch(login, @"^[A-Za-z0-9_.-]{3,32}$"))
+        {
+            AuthMessage.Text = "Логин должен содержать 3–32 символа: латиницу, цифры, точку, дефис или подчёркивание.";
+            LoginBox.Focus();
+            return;
+        }
+        if (password.Length == 0 || password.Length > 128 || (_registerMode && password.Length < 10))
+        {
+            AuthMessage.Text = _registerMode
+                ? "Для регистрации пароль должен содержать от 10 до 128 символов."
+                : "Введите пароль длиной не более 128 символов.";
+            PasswordBox.Focus();
+            return;
+        }
+
         SetBusy(true);
+        AuthActionButton.Content = _registerMode ? "СОЗДАЁМ АККАУНТ..." : "ВХОДИМ...";
         try
         {
             AuthResponse response = _registerMode
@@ -688,7 +937,11 @@ public partial class MainWindow : Window
         {
             AuthMessage.Text = ex.Message;
         }
-        finally { SetBusy(false); }
+        finally
+        {
+            SetBusy(false);
+            SetAuthMode();
+        }
     }
 
     private async Task ShowDashboardAsync()
@@ -698,6 +951,7 @@ public partial class MainWindow : Window
         ProfilesCombo.ItemsSource = _profiles;
         if (_profiles.Count > 0) ProfilesCombo.SelectedIndex = 0;
         AccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
+        TopAccountLabel.Text = _savedLogin ?? "Bloodrusher ID";
         AuthView.Visibility = Visibility.Collapsed;
         DashboardView.Visibility = Visibility.Visible;
 
@@ -725,6 +979,13 @@ public partial class MainWindow : Window
     {
         if (_busy) return;
         var nickname = NewProfileBox.Text.Trim();
+        if (!IsValidProfileNickname(nickname))
+        {
+            DashboardMessage.Text = "Ник должен содержать 3–16 латинских букв, цифр или подчёркиваний.";
+            DashboardMessage.Foreground = System.Windows.Media.Brushes.Salmon;
+            NewProfileBox.Focus();
+            return;
+        }
         SetBusy(true);
         try
         {
@@ -898,35 +1159,21 @@ public partial class MainWindow : Window
     private void SetBusy(bool busy)
     {
         _busy = busy;
+
+        // Disable only actions that can start a conflicting request or game process.
+        // Navigation, settings, and informational controls remain responsive.
         AuthActionButton.IsEnabled = !busy;
         AuthModeButton.IsEnabled = !busy;
         LoginBox.IsEnabled = !busy;
         PasswordBox.IsEnabled = !busy;
-        HomeNavButton.IsEnabled = !busy;
-        ProfilesNavButton.IsEnabled = !busy;
-        ShopNavButton.IsEnabled = !busy;
-        CheckServerButton.IsEnabled = !busy;
-        SettingsNavButton.IsEnabled = !busy;
-        ProfileNewNicknameBox.IsEnabled = !busy;
-        NewProfileBox.IsEnabled = !busy;
         CreateProfileButton.IsEnabled = !busy;
-        ProfilePageCombo.IsEnabled = !busy;
         ProfileCreateButton.IsEnabled = !busy;
         RefreshProfilesButton.IsEnabled = !busy;
-        ProfilesCombo.IsEnabled = !busy;
         PlayButton.IsEnabled = !busy;
         LogoutButton.IsEnabled = !busy;
-        RamCombo.IsEnabled = !busy;
-        RamSlider.IsEnabled = !busy;
-        LanguageCombo.IsEnabled = !busy;
-        ThemeCrimsonRadio.IsEnabled = !busy;
-        ThemeDarkRadio.IsEnabled = !busy;
-        ThemeLightRadio.IsEnabled = !busy;
-        ChooseGameFolderButton.IsEnabled = !busy;
-        ResetGameFolderButton.IsEnabled = !busy;
-        ResetAllSettingsButton.IsEnabled = !busy;
-        SaveSettingsButton.IsEnabled = !busy;
-        OpenGameFolderButton.IsEnabled = !busy;
+        CheckServerButton.IsEnabled = !busy;
+        NewProfileBox.IsEnabled = !busy;
+        ProfileNewNicknameBox.IsEnabled = !busy;
     }
 
     private sealed class LauncherSettings
